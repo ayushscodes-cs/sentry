@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: gridguard-sentry-agent
+    runtime: docker
+    plan: free
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: SENTRY_ENVIRONMENT
+        value: production
+      - key: APP_RELEASE
+        value: gridguard@2.0.0
+      - key: AGENT_PROFILE
+        value: v2
+      - key: ACTIVE_PROVIDER
+        value: groq
+      - key: GROQ_PRIMARY_MODEL
+        value: openai/gpt-oss-120b
+      - key: GROQ_SECONDARY_MODEL
+        value: openai/gpt-oss-20b
+      - key: SENTRY_DSN
+        sync: false
+      - key: SENTRY_ORG_SLUG
+        sync: false
+      - key: SENTRY_PROJECT_SLUG
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false

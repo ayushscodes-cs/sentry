@@ -1,0 +1,25 @@
+[project]
+name = "gridguard"
+version = "1.0.0"
+description = "Visual Multi-Agent City Microgrid Control Room with full-spectrum Sentry Agent Tracing, MCP Server Monitoring, Decision Spans, Memory Spans, and Conversations"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "sentry-sdk[fastapi,openai,httpx]>=2.50.0",
+    "mcp>=1.9.0",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.34.0",
+    "openai>=1.65.0",
+    "pydantic>=2.10.0",
+    "httpx>=0.28.0",
+    "python-dotenv>=1.0.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

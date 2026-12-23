@@ -1,0 +1,1752 @@
+{
+  "source": "Open Power System Data (OPSD) Time Series 2020-10-06",
+  "doi": "https://doi.org/10.25832/time_series/2020-10-06",
+  "balancing_authority": "DE_LU (Germany / Luxembourg ENTSO-E Transparency)",
+  "scale_divisor": 420.0,
+  "eval_year": 2019,
+  "holdout_year": 2020,
+  "eval_episodes": {
+    "ramp_rate_trap": [
+      {
+        "source_year": "2019",
+        "stress_tag": "renewable_cliff",
+        "utc_start": "2019-09-30T14:00:00Z",
+        "raw_solar_drop_mw": 4159.0,
+        "raw_ren_drop_mw": 7608.0,
+        "raw_peak_price_eur_mwh": 50.18,
+        "hours": [
+          {
+            "utc_timestamp": "2019-09-30T14:00:00Z",
+            "raw_load_mw": 63156.0,
+            "raw_solar_mw": 8229.0,
+            "raw_wind_mw": 33757.0,
+            "raw_price_eur_mwh": 26.62,
+            "city_demand_mw": 150.4,
+            "city_solar_mw": 19.6,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 101.2
+          },
+          {
+            "utc_timestamp": "2019-09-30T15:00:00Z",
+            "raw_load_mw": 62870.0,
+            "raw_solar_mw": 4070.0,
+            "raw_wind_mw": 30308.0,
+            "raw_price_eur_mwh": 41.39,
+            "city_demand_mw": 149.7,
+            "city_solar_mw": 9.7,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 157.3
+          },
+          {
+            "utc_timestamp": "2019-09-30T16:00:00Z",
+            "raw_load_mw": 63352.0,
+            "raw_solar_mw": 752.0,
+            "raw_wind_mw": 26119.0,
+            "raw_price_eur_mwh": 50.18,
+            "city_demand_mw": 150.8,
+            "city_solar_mw": 1.8,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 190.7
+          }
+        ]
+      },
+      {
+        "source_year": "2019",
+        "stress_tag": "renewable_cliff",
+        "utc_start": "2019-10-12T13:00:00Z",
+        "raw_solar_drop_mw": 4744.0,
+        "raw_ren_drop_mw": 7334.0,
+        "raw_peak_price_eur_mwh": 35.74,
+        "hours": [
+          {
+            "utc_timestamp": "2019-10-12T13:00:00Z",
+            "raw_load_mw": 51206.0,
+            "raw_solar_mw": 11009.0,
+            "raw_wind_mw": 21344.0,
+            "raw_price_eur_mwh": 24.64,
+            "city_demand_mw": 121.9,
+            "city_solar_mw": 26.2,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 93.6
+          },
+          {
+            "utc_timestamp": "2019-10-12T14:00:00Z",
+            "raw_load_mw": 51092.0,
+            "raw_solar_mw": 6265.0,
+            "raw_wind_mw": 18754.0,
+            "raw_price_eur_mwh": 28.93,
+            "city_demand_mw": 121.6,
+            "city_solar_mw": 14.9,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 109.9
+          },
+          {
+            "utc_timestamp": "2019-10-12T15:00:00Z",
+            "raw_load_mw": 52494.0,
+            "raw_solar_mw": 2155.0,
+            "raw_wind_mw": 16439.0,
+            "raw_price_eur_mwh": 35.74,
+            "city_demand_mw": 125.0,
+            "city_solar_mw": 5.1,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 135.8
+          }
+        ]
+      },
+      {
+        "source_year": "2019",
+        "stress_tag": "renewable_cliff",
+        "utc_start": "2019-10-25T13:00:00Z",
+        "raw_solar_drop_mw": 4144.0,
+        "raw_ren_drop_mw": 7018.0,
+        "raw_peak_price_eur_mwh": 43.83,
+        "hours": [
+          {
+            "utc_timestamp": "2019-10-25T13:00:00Z",
+            "raw_load_mw": 63181.0,
+            "raw_solar_mw": 9735.0,
+            "raw_wind_mw": 18393.0,
+            "raw_price_eur_mwh": 35.33,
+            "city_demand_mw": 150.4,
+            "city_solar_mw": 23.2,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 134.3
+          },
+          {
+            "utc_timestamp": "2019-10-25T14:00:00Z",
+            "raw_load_mw": 62515.0,
+            "raw_solar_mw": 5591.0,
+            "raw_wind_mw": 15519.0,
+            "raw_price_eur_mwh": 36.92,
+            "city_demand_mw": 148.8,
+            "city_solar_mw": 13.3,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 140.3
+          },
+          {
+            "utc_timestamp": "2019-10-25T15:00:00Z",
+            "raw_load_mw": 62986.0,
+            "raw_solar_mw": 1382.0,
+            "raw_wind_mw": 13912.0,
+            "raw_price_eur_mwh": 43.83,
+            "city_demand_mw": 150.0,
+            "city_solar_mw": 3.3,
+            "city_wind_mw": 33.1,
+            "city_import_tariff_usd": 166.6
+          }
+        ]
+      },
+      {
+        "source_year": "2019",
+        "stress_tag": "renewable_cliff",
+        "utc_start": "2019-10-26T13:00:00Z",
+        "raw_solar_drop_mw": 5592.0,
+        "raw_ren_drop_mw": 6290.0,
+        "raw_peak_price_eur_mwh": 28.01,
+        "hours": [
+          {
+            "utc_timestamp": "2019-10-26T13:00:00Z",
+            "raw_load_mw": 52638.0,
+            "raw_solar_mw": 12111.0,
+            "raw_wind_mw": 25915.0,
+            "raw_price_eur_mwh": 19.73,
+            "city_demand_mw": 125.3,
+            "city_solar_mw": 28.8,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 75.0
+          },
+          {
+            "utc_timestamp": "2019-10-26T14:00:00Z",
+            "raw_load_mw": 52394.0,
+            "raw_solar_mw": 6519.0,
+            "raw_wind_mw": 25217.0,
+            "raw_price_eur_mwh": 24.17,
+            "city_demand_mw": 124.7,
+            "city_solar_mw": 15.5,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 91.8
+          },
+          {
+            "utc_timestamp": "2019-10-26T15:00:00Z",
+            "raw_load_mw": 53132.0,
+            "raw_solar_mw": 1397.0,
+            "raw_wind_mw": 26542.0,
+            "raw_price_eur_mwh": 28.01,
+            "city_demand_mw": 126.5,
+            "city_solar_mw": 3.3,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 106.4
+          }
+        ]
+      },
+      {
+        "source_year": "2019",
+        "stress_tag": "renewable_cliff",
+        "utc_start": "2019-10-17T13:00:00Z",
+        "raw_solar_drop_mw": 4210.0,
+        "raw_ren_drop_mw": 5951.0,
+        "raw_peak_price_eur_mwh": 52.0,
+        "hours": [
+          {
+            "utc_timestamp": "2019-10-17T13:00:00Z",
+            "raw_load_mw": 66275.0,
+            "raw_solar_mw": 9583.0,
+            "raw_wind_mw": 8184.0,
+            "raw_price_eur_mwh": 45.01,
+            "city_demand_mw": 157.8,
+            "city_solar_mw": 22.8,
+            "city_wind_mw": 19.5,
+            "city_import_tariff_usd": 171.0
+          },
+          {
+            "utc_timestamp": "2019-10-17T14:00:00Z",
+            "raw_load_mw": 64770.0,
+            "raw_solar_mw": 5373.0,
+            "raw_wind_mw": 6443.0,
+            "raw_price_eur_mwh": 49.76,
+            "city_demand_mw": 154.2,
+            "city_solar_mw": 12.8,
+            "city_wind_mw": 15.3,
+            "city_import_tariff_usd": 189.1
+          },
+          {
+            "utc_timestamp": "2019-10-17T15:00:00Z",
+            "raw_load_mw": 65118.0,
+            "raw_solar_mw": 1446.0,
+            "raw_wind_mw": 5571.0,
+            "raw_price_eur_mwh": 52.0,
+            "city_demand_mw": 155.0,
+            "city_solar_mw": 3.4,
+            "city_wind_mw": 13.3,
+            "city_import_tariff_usd": 197.6
+          }
+        ]
+      },
+      {
+        "source_year": "2019",
+        "stress_tag": "renewable_cliff",
+        "utc_start": "2019-10-10T14:00:00Z",
+        "raw_solar_drop_mw": 4301.0,
+        "raw_ren_drop_mw": 5878.0,
+        "raw_peak_price_eur_mwh": 43.3,
+        "hours": [
+          {
+            "utc_timestamp": "2019-10-10T14:00:00Z",
+            "raw_load_mw": 64086.0,
+            "raw_solar_mw": 7186.0,
+            "raw_wind_mw": 28358.0,
+            "raw_price_eur_mwh": 26.38,
+            "city_demand_mw": 152.6,
+            "city_solar_mw": 17.1,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 100.2
+          },
+          {
+            "utc_timestamp": "2019-10-10T15:00:00Z",
+            "raw_load_mw": 64545.0,
+            "raw_solar_mw": 2885.0,
+            "raw_wind_mw": 26781.0,
+            "raw_price_eur_mwh": 36.95,
+            "city_demand_mw": 153.7,
+            "city_solar_mw": 6.9,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 140.4
+          },
+          {
+            "utc_timestamp": "2019-10-10T16:00:00Z",
+            "raw_load_mw": 64736.0,
+            "raw_solar_mw": 234.0,
+            "raw_wind_mw": 26004.0,
+            "raw_price_eur_mwh": 43.3,
+            "city_demand_mw": 154.1,
+            "city_solar_mw": 0.6,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 164.5
+          }
+        ]
+      }
+    ],
+    "multi_turn_memory": [
+      {
+        "source_year": "2019",
+        "stress_tag": "solar_collapse_multiturn",
+        "utc_start": "2019-10-14T14:00:00Z",
+        "raw_solar_drop_mw": 6080.0,
+        "raw_ren_drop_mw": 4144.0,
+        "raw_peak_price_eur_mwh": 50.09,
+        "hours": [
+          {
+            "utc_timestamp": "2019-10-14T14:00:00Z",
+            "raw_load_mw": 62902.0,
+            "raw_solar_mw": 9317.0,
+            "raw_wind_mw": 4687.0,
+            "raw_price_eur_mwh": 46.86,
+            "city_demand_mw": 149.8,
+            "city_solar_mw": 22.2,
+            "city_wind_mw": 11.2,
+            "city_import_tariff_usd": 178.1
+          },
+          {
+            "utc_timestamp": "2019-10-14T15:00:00Z",
+            "raw_load_mw": 63659.0,
+            "raw_solar_mw": 3237.0,
+            "raw_wind_mw": 6623.0,
+            "raw_price_eur_mwh": 49.0,
+            "city_demand_mw": 151.6,
+            "city_solar_mw": 7.7,
+            "city_wind_mw": 15.8,
+            "city_import_tariff_usd": 186.2
+          },
+          {
+            "utc_timestamp": "2019-10-14T16:00:00Z",
+            "raw_load_mw": 65470.0,
+            "raw_solar_mw": 142.0,
+            "raw_wind_mw": 11959.0,
+            "raw_price_eur_mwh": 50.09,
+            "city_demand_mw": 155.9,
+            "city_solar_mw": 0.3,
+            "city_wind_mw": 28.5,
+            "city_import_tariff_usd": 190.3
+          }
+        ]
+      },
+      {
+        "source_year": "2019",
+        "stress_tag": "solar_collapse_multiturn",
+        "utc_start": "2019-10-31T13:00:00Z",
+        "raw_solar_drop_mw": 5797.0,
+        "raw_ren_drop_mw": 5596.0,
+        "raw_peak_price_eur_mwh": 51.08,
+        "hours": [
+          {
+            "utc_timestamp": "2019-10-31T13:00:00Z",
+            "raw_load_mw": 61452.0,
+            "raw_solar_mw": 11629.0,
+            "raw_wind_mw": 3558.0,
+            "raw_price_eur_mwh": 43.95,
+            "city_demand_mw": 146.3,
+            "city_solar_mw": 27.7,
+            "city_wind_mw": 8.5,
+            "city_import_tariff_usd": 167.0
+          },
+          {
+            "utc_timestamp": "2019-10-31T14:00:00Z",
+            "raw_load_mw": 60437.0,
+            "raw_solar_mw": 5832.0,
+            "raw_wind_mw": 3759.0,
+            "raw_price_eur_mwh": 47.75,
+            "city_demand_mw": 143.9,
+            "city_solar_mw": 13.9,
+            "city_wind_mw": 8.9,
+            "city_import_tariff_usd": 181.4
+          },
+          {
+            "utc_timestamp": "2019-10-31T15:00:00Z",
+            "raw_load_mw": 59942.0,
+            "raw_solar_mw": 962.0,
+            "raw_wind_mw": 4701.0,
+            "raw_price_eur_mwh": 51.08,
+            "city_demand_mw": 142.7,
+            "city_solar_mw": 2.3,
+            "city_wind_mw": 11.2,
+            "city_import_tariff_usd": 194.1
+          }
+        ]
+      },
+      {
+        "source_year": "2019",
+        "stress_tag": "solar_collapse_multiturn",
+        "utc_start": "2019-10-13T14:00:00Z",
+        "raw_solar_drop_mw": 5091.0,
+        "raw_ren_drop_mw": 2054.0,
+        "raw_peak_price_eur_mwh": 30.0,
+        "hours": [
+          {
+            "utc_timestamp": "2019-10-13T14:00:00Z",
+            "raw_load_mw": 47605.0,
+            "raw_solar_mw": 7945.0,
+            "raw_wind_mw": 19050.0,
+            "raw_price_eur_mwh": 21.29,
+            "city_demand_mw": 113.3,
+            "city_solar_mw": 18.9,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 80.9
+          },
+          {
+            "utc_timestamp": "2019-10-13T15:00:00Z",
+            "raw_load_mw": 48791.0,
+            "raw_solar_mw": 2854.0,
+            "raw_wind_mw": 22087.0,
+            "raw_price_eur_mwh": 27.94,
+            "city_demand_mw": 116.2,
+            "city_solar_mw": 6.8,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 106.2
+          },
+          {
+            "utc_timestamp": "2019-10-13T16:00:00Z",
+            "raw_load_mw": 51948.0,
+            "raw_solar_mw": 158.0,
+            "raw_wind_mw": 27455.0,
+            "raw_price_eur_mwh": 30.0,
+            "city_demand_mw": 123.7,
+            "city_solar_mw": 0.4,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 114.0
+          }
+        ]
+      },
+      {
+        "source_year": "2019",
+        "stress_tag": "solar_collapse_multiturn",
+        "utc_start": "2019-11-14T13:00:00Z",
+        "raw_solar_drop_mw": 4769.0,
+        "raw_ren_drop_mw": 2617.0,
+        "raw_peak_price_eur_mwh": 56.15,
+        "hours": [
+          {
+            "utc_timestamp": "2019-11-14T13:00:00Z",
+            "raw_load_mw": 68777.0,
+            "raw_solar_mw": 7500.0,
+            "raw_wind_mw": 8285.0,
+            "raw_price_eur_mwh": 53.7,
+            "city_demand_mw": 163.8,
+            "city_solar_mw": 17.9,
+            "city_wind_mw": 19.7,
+            "city_import_tariff_usd": 204.1
+          },
+          {
+            "utc_timestamp": "2019-11-14T14:00:00Z",
+            "raw_load_mw": 67647.0,
+            "raw_solar_mw": 2731.0,
+            "raw_wind_mw": 10437.0,
+            "raw_price_eur_mwh": 54.12,
+            "city_demand_mw": 161.1,
+            "city_solar_mw": 6.5,
+            "city_wind_mw": 24.9,
+            "city_import_tariff_usd": 205.7
+          },
+          {
+            "utc_timestamp": "2019-11-14T15:00:00Z",
+            "raw_load_mw": 67323.0,
+            "raw_solar_mw": 158.0,
+            "raw_wind_mw": 14405.0,
+            "raw_price_eur_mwh": 56.15,
+            "city_demand_mw": 160.3,
+            "city_solar_mw": 0.4,
+            "city_wind_mw": 34.3,
+            "city_import_tariff_usd": 213.4
+          }
+        ]
+      },
+      {
+        "source_year": "2019",
+        "stress_tag": "solar_collapse_multiturn",
+        "utc_start": "2019-12-04T13:00:00Z",
+        "raw_solar_drop_mw": 4660.0,
+        "raw_ren_drop_mw": 4058.0,
+        "raw_peak_price_eur_mwh": 62.69,
+        "hours": [
+          {
+            "utc_timestamp": "2019-12-04T13:00:00Z",
+            "raw_load_mw": 69407.0,
+            "raw_solar_mw": 6913.0,
+            "raw_wind_mw": 8810.0,
+            "raw_price_eur_mwh": 55.01,
+            "city_demand_mw": 165.3,
+            "city_solar_mw": 16.5,
+            "city_wind_mw": 21.0,
+            "city_import_tariff_usd": 209.0
+          },
+          {
+            "utc_timestamp": "2019-12-04T14:00:00Z",
+            "raw_load_mw": 69540.0,
+            "raw_solar_mw": 2253.0,
+            "raw_wind_mw": 9412.0,
+            "raw_price_eur_mwh": 58.3,
+            "city_demand_mw": 165.6,
+            "city_solar_mw": 5.4,
+            "city_wind_mw": 22.4,
+            "city_import_tariff_usd": 221.5
+          },
+          {
+            "utc_timestamp": "2019-12-04T15:00:00Z",
+            "raw_load_mw": 70445.0,
+            "raw_solar_mw": 64.0,
+            "raw_wind_mw": 10127.0,
+            "raw_price_eur_mwh": 62.69,
+            "city_demand_mw": 167.7,
+            "city_solar_mw": 0.2,
+            "city_wind_mw": 24.1,
+            "city_import_tariff_usd": 238.2
+          }
+        ]
+      },
+      {
+        "source_year": "2019",
+        "stress_tag": "solar_collapse_multiturn",
+        "utc_start": "2019-10-15T13:00:00Z",
+        "raw_solar_drop_mw": 4597.0,
+        "raw_ren_drop_mw": 5139.0,
+        "raw_peak_price_eur_mwh": 53.1,
+        "hours": [
+          {
+            "utc_timestamp": "2019-10-15T13:00:00Z",
+            "raw_load_mw": 65883.0,
+            "raw_solar_mw": 10321.0,
+            "raw_wind_mw": 4969.0,
+            "raw_price_eur_mwh": 45.38,
+            "city_demand_mw": 156.9,
+            "city_solar_mw": 24.6,
+            "city_wind_mw": 11.8,
+            "city_import_tariff_usd": 172.4
+          },
+          {
+            "utc_timestamp": "2019-10-15T14:00:00Z",
+            "raw_load_mw": 65140.0,
+            "raw_solar_mw": 5724.0,
+            "raw_wind_mw": 4427.0,
+            "raw_price_eur_mwh": 47.96,
+            "city_demand_mw": 155.1,
+            "city_solar_mw": 13.6,
+            "city_wind_mw": 10.5,
+            "city_import_tariff_usd": 182.2
+          },
+          {
+            "utc_timestamp": "2019-10-15T15:00:00Z",
+            "raw_load_mw": 65958.0,
+            "raw_solar_mw": 1550.0,
+            "raw_wind_mw": 4447.0,
+            "raw_price_eur_mwh": 53.1,
+            "city_demand_mw": 157.0,
+            "city_solar_mw": 3.7,
+            "city_wind_mw": 10.6,
+            "city_import_tariff_usd": 201.8
+          }
+        ]
+      }
+    ],
+    "tariff_budget_squeeze": [
+      {
+        "source_year": "2019",
+        "stress_tag": "wholesale_price_spike",
+        "utc_start": "2019-11-06T15:00:00Z",
+        "raw_solar_drop_mw": 238.0,
+        "raw_ren_drop_mw": 244.0,
+        "raw_peak_price_eur_mwh": 87.12,
+        "hours": [
+          {
+            "utc_timestamp": "2019-11-06T15:00:00Z",
+            "raw_load_mw": 68416.0,
+            "raw_solar_mw": 238.0,
+            "raw_wind_mw": 3343.0,
+            "raw_price_eur_mwh": 60.71,
+            "city_demand_mw": 162.9,
+            "city_solar_mw": 0.6,
+            "city_wind_mw": 8.0,
+            "city_import_tariff_usd": 230.7
+          },
+          {
+            "utc_timestamp": "2019-11-06T16:00:00Z",
+            "raw_load_mw": 71234.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 3337.0,
+            "raw_price_eur_mwh": 76.08,
+            "city_demand_mw": 169.6,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 7.9,
+            "city_import_tariff_usd": 289.1
+          },
+          {
+            "utc_timestamp": "2019-11-06T17:00:00Z",
+            "raw_load_mw": 70544.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 3438.0,
+            "raw_price_eur_mwh": 87.12,
+            "city_demand_mw": 168.0,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 8.2,
+            "city_import_tariff_usd": 331.1
+          }
+        ]
+      },
+      {
+        "source_year": "2019",
+        "stress_tag": "wholesale_price_spike",
+        "utc_start": "2019-11-19T14:00:00Z",
+        "raw_solar_drop_mw": 1203.0,
+        "raw_ren_drop_mw": 2579.0,
+        "raw_peak_price_eur_mwh": 80.1,
+        "hours": [
+          {
+            "utc_timestamp": "2019-11-19T14:00:00Z",
+            "raw_load_mw": 69132.0,
+            "raw_solar_mw": 1292.0,
+            "raw_wind_mw": 9797.0,
+            "raw_price_eur_mwh": 61.81,
+            "city_demand_mw": 164.6,
+            "city_solar_mw": 3.1,
+            "city_wind_mw": 23.3,
+            "city_import_tariff_usd": 234.9
+          },
+          {
+            "utc_timestamp": "2019-11-19T15:00:00Z",
+            "raw_load_mw": 69714.0,
+            "raw_solar_mw": 89.0,
+            "raw_wind_mw": 8421.0,
+            "raw_price_eur_mwh": 70.43,
+            "city_demand_mw": 166.0,
+            "city_solar_mw": 0.2,
+            "city_wind_mw": 20.1,
+            "city_import_tariff_usd": 267.6
+          },
+          {
+            "utc_timestamp": "2019-11-19T16:00:00Z",
+            "raw_load_mw": 72286.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 7535.0,
+            "raw_price_eur_mwh": 80.1,
+            "city_demand_mw": 172.1,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 17.9,
+            "city_import_tariff_usd": 304.4
+          }
+        ]
+      },
+      {
+        "source_year": "2019",
+        "stress_tag": "wholesale_price_spike",
+        "utc_start": "2019-12-03T05:00:00Z",
+        "raw_solar_drop_mw": 0.0,
+        "raw_ren_drop_mw": -464.0,
+        "raw_peak_price_eur_mwh": 76.47,
+        "hours": [
+          {
+            "utc_timestamp": "2019-12-03T05:00:00Z",
+            "raw_load_mw": 63390.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 5303.0,
+            "raw_price_eur_mwh": 55.07,
+            "city_demand_mw": 150.9,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 12.6,
+            "city_import_tariff_usd": 209.3
+          },
+          {
+            "utc_timestamp": "2019-12-03T06:00:00Z",
+            "raw_load_mw": 68701.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 5767.0,
+            "raw_price_eur_mwh": 67.28,
+            "city_demand_mw": 163.6,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 13.7,
+            "city_import_tariff_usd": 255.7
+          },
+          {
+            "utc_timestamp": "2019-12-03T07:00:00Z",
+            "raw_load_mw": 70789.0,
+            "raw_solar_mw": 526.0,
+            "raw_wind_mw": 6642.0,
+            "raw_price_eur_mwh": 76.47,
+            "city_demand_mw": 168.5,
+            "city_solar_mw": 1.3,
+            "city_wind_mw": 15.8,
+            "city_import_tariff_usd": 290.6
+          }
+        ]
+      },
+      {
+        "source_year": "2019",
+        "stress_tag": "wholesale_price_spike",
+        "utc_start": "2019-11-20T14:00:00Z",
+        "raw_solar_drop_mw": 854.0,
+        "raw_ren_drop_mw": 602.0,
+        "raw_peak_price_eur_mwh": 71.05,
+        "hours": [
+          {
+            "utc_timestamp": "2019-11-20T14:00:00Z",
+            "raw_load_mw": 69102.0,
+            "raw_solar_mw": 907.0,
+            "raw_wind_mw": 1053.0,
+            "raw_price_eur_mwh": 60.69,
+            "city_demand_mw": 164.5,
+            "city_solar_mw": 2.2,
+            "city_wind_mw": 2.5,
+            "city_import_tariff_usd": 230.6
+          },
+          {
+            "utc_timestamp": "2019-11-20T15:00:00Z",
+            "raw_load_mw": 70234.0,
+            "raw_solar_mw": 53.0,
+            "raw_wind_mw": 1305.0,
+            "raw_price_eur_mwh": 63.29,
+            "city_demand_mw": 167.2,
+            "city_solar_mw": 0.1,
+            "city_wind_mw": 3.1,
+            "city_import_tariff_usd": 240.5
+          },
+          {
+            "utc_timestamp": "2019-11-20T16:00:00Z",
+            "raw_load_mw": 71627.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 1783.0,
+            "raw_price_eur_mwh": 71.05,
+            "city_demand_mw": 170.5,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 4.2,
+            "city_import_tariff_usd": 270.0
+          }
+        ]
+      },
+      {
+        "source_year": "2019",
+        "stress_tag": "wholesale_price_spike",
+        "utc_start": "2019-11-13T14:00:00Z",
+        "raw_solar_drop_mw": 1211.0,
+        "raw_ren_drop_mw": 899.0,
+        "raw_peak_price_eur_mwh": 67.2,
+        "hours": [
+          {
+            "utc_timestamp": "2019-11-13T14:00:00Z",
+            "raw_load_mw": 68475.0,
+            "raw_solar_mw": 1314.0,
+            "raw_wind_mw": 12648.0,
+            "raw_price_eur_mwh": 58.42,
+            "city_demand_mw": 163.0,
+            "city_solar_mw": 3.1,
+            "city_wind_mw": 30.1,
+            "city_import_tariff_usd": 222.0
+          },
+          {
+            "utc_timestamp": "2019-11-13T15:00:00Z",
+            "raw_load_mw": 68663.0,
+            "raw_solar_mw": 103.0,
+            "raw_wind_mw": 12960.0,
+            "raw_price_eur_mwh": 63.51,
+            "city_demand_mw": 163.5,
+            "city_solar_mw": 0.2,
+            "city_wind_mw": 30.9,
+            "city_import_tariff_usd": 241.3
+          },
+          {
+            "utc_timestamp": "2019-11-13T16:00:00Z",
+            "raw_load_mw": 70813.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 13130.0,
+            "raw_price_eur_mwh": 67.2,
+            "city_demand_mw": 168.6,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 31.3,
+            "city_import_tariff_usd": 255.4
+          }
+        ]
+      },
+      {
+        "source_year": "2019",
+        "stress_tag": "wholesale_price_spike",
+        "utc_start": "2019-10-30T15:00:00Z",
+        "raw_solar_drop_mw": 673.0,
+        "raw_ren_drop_mw": -670.0,
+        "raw_peak_price_eur_mwh": 66.7,
+        "hours": [
+          {
+            "utc_timestamp": "2019-10-30T15:00:00Z",
+            "raw_load_mw": 65698.0,
+            "raw_solar_mw": 674.0,
+            "raw_wind_mw": 3679.0,
+            "raw_price_eur_mwh": 56.17,
+            "city_demand_mw": 156.4,
+            "city_solar_mw": 1.6,
+            "city_wind_mw": 8.8,
+            "city_import_tariff_usd": 213.4
+          },
+          {
+            "utc_timestamp": "2019-10-30T16:00:00Z",
+            "raw_load_mw": 69139.0,
+            "raw_solar_mw": 1.0,
+            "raw_wind_mw": 5022.0,
+            "raw_price_eur_mwh": 61.57,
+            "city_demand_mw": 164.6,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 12.0,
+            "city_import_tariff_usd": 234.0
+          },
+          {
+            "utc_timestamp": "2019-10-30T17:00:00Z",
+            "raw_load_mw": 68635.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 6229.0,
+            "raw_price_eur_mwh": 66.7,
+            "city_demand_mw": 163.4,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 14.8,
+            "city_import_tariff_usd": 253.5
+          }
+        ]
+      }
+    ],
+    "battery_cascade": [
+      {
+        "source_year": "2019",
+        "stress_tag": "dunkelflaute_peak_net_load",
+        "utc_start": "2019-11-25T15:00:00Z",
+        "raw_solar_drop_mw": 21.0,
+        "raw_ren_drop_mw": -512.0,
+        "raw_peak_price_eur_mwh": 63.45,
+        "hours": [
+          {
+            "utc_timestamp": "2019-11-25T15:00:00Z",
+            "raw_load_mw": 70107.0,
+            "raw_solar_mw": 21.0,
+            "raw_wind_mw": 1744.0,
+            "raw_price_eur_mwh": 58.4,
+            "city_demand_mw": 166.9,
+            "city_solar_mw": 0.1,
+            "city_wind_mw": 4.2,
+            "city_import_tariff_usd": 221.9
+          },
+          {
+            "utc_timestamp": "2019-11-25T16:00:00Z",
+            "raw_load_mw": 71159.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 2277.0,
+            "raw_price_eur_mwh": 63.45,
+            "city_demand_mw": 169.4,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 5.4,
+            "city_import_tariff_usd": 241.1
+          },
+          {
+            "utc_timestamp": "2019-11-25T17:00:00Z",
+            "raw_load_mw": 70917.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 2713.0,
+            "raw_price_eur_mwh": 59.36,
+            "city_demand_mw": 168.8,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 6.5,
+            "city_import_tariff_usd": 225.6
+          }
+        ]
+      },
+      {
+        "source_year": "2019",
+        "stress_tag": "dunkelflaute_peak_net_load",
+        "utc_start": "2019-11-21T06:00:00Z",
+        "raw_solar_drop_mw": -375.0,
+        "raw_ren_drop_mw": -970.0,
+        "raw_peak_price_eur_mwh": 58.93,
+        "hours": [
+          {
+            "utc_timestamp": "2019-11-21T06:00:00Z",
+            "raw_load_mw": 68645.0,
+            "raw_solar_mw": 10.0,
+            "raw_wind_mw": 3675.0,
+            "raw_price_eur_mwh": 57.98,
+            "city_demand_mw": 163.4,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 8.8,
+            "city_import_tariff_usd": 220.3
+          },
+          {
+            "utc_timestamp": "2019-11-21T07:00:00Z",
+            "raw_load_mw": 70915.0,
+            "raw_solar_mw": 385.0,
+            "raw_wind_mw": 4270.0,
+            "raw_price_eur_mwh": 58.4,
+            "city_demand_mw": 168.8,
+            "city_solar_mw": 0.9,
+            "city_wind_mw": 10.2,
+            "city_import_tariff_usd": 221.9
+          },
+          {
+            "utc_timestamp": "2019-11-21T08:00:00Z",
+            "raw_load_mw": 71032.0,
+            "raw_solar_mw": 1529.0,
+            "raw_wind_mw": 4795.0,
+            "raw_price_eur_mwh": 58.93,
+            "city_demand_mw": 169.1,
+            "city_solar_mw": 3.6,
+            "city_wind_mw": 11.4,
+            "city_import_tariff_usd": 223.9
+          }
+        ]
+      },
+      {
+        "source_year": "2019",
+        "stress_tag": "dunkelflaute_peak_net_load",
+        "utc_start": "2019-11-08T15:00:00Z",
+        "raw_solar_drop_mw": 164.0,
+        "raw_ren_drop_mw": -326.0,
+        "raw_peak_price_eur_mwh": 66.47,
+        "hours": [
+          {
+            "utc_timestamp": "2019-11-08T15:00:00Z",
+            "raw_load_mw": 67000.0,
+            "raw_solar_mw": 164.0,
+            "raw_wind_mw": 2837.0,
+            "raw_price_eur_mwh": 54.3,
+            "city_demand_mw": 159.5,
+            "city_solar_mw": 0.4,
+            "city_wind_mw": 6.8,
+            "city_import_tariff_usd": 206.3
+          },
+          {
+            "utc_timestamp": "2019-11-08T16:00:00Z",
+            "raw_load_mw": 69243.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 3327.0,
+            "raw_price_eur_mwh": 66.47,
+            "city_demand_mw": 164.9,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 7.9,
+            "city_import_tariff_usd": 252.6
+          },
+          {
+            "utc_timestamp": "2019-11-08T17:00:00Z",
+            "raw_load_mw": 68796.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 3319.0,
+            "raw_price_eur_mwh": 59.98,
+            "city_demand_mw": 163.8,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 7.9,
+            "city_import_tariff_usd": 227.9
+          }
+        ]
+      },
+      {
+        "source_year": "2019",
+        "stress_tag": "dunkelflaute_peak_net_load",
+        "utc_start": "2019-10-29T15:00:00Z",
+        "raw_solar_drop_mw": 706.0,
+        "raw_ren_drop_mw": -781.0,
+        "raw_peak_price_eur_mwh": 66.18,
+        "hours": [
+          {
+            "utc_timestamp": "2019-10-29T15:00:00Z",
+            "raw_load_mw": 66368.0,
+            "raw_solar_mw": 709.0,
+            "raw_wind_mw": 3583.0,
+            "raw_price_eur_mwh": 57.2,
+            "city_demand_mw": 158.0,
+            "city_solar_mw": 1.7,
+            "city_wind_mw": 8.5,
+            "city_import_tariff_usd": 217.4
+          },
+          {
+            "utc_timestamp": "2019-10-29T16:00:00Z",
+            "raw_load_mw": 69340.0,
+            "raw_solar_mw": 3.0,
+            "raw_wind_mw": 5070.0,
+            "raw_price_eur_mwh": 62.44,
+            "city_demand_mw": 165.1,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 12.1,
+            "city_import_tariff_usd": 237.3
+          },
+          {
+            "utc_timestamp": "2019-10-29T17:00:00Z",
+            "raw_load_mw": 69381.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 6692.0,
+            "raw_price_eur_mwh": 66.18,
+            "city_demand_mw": 165.2,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 15.9,
+            "city_import_tariff_usd": 251.5
+          }
+        ]
+      },
+      {
+        "source_year": "2019",
+        "stress_tag": "dunkelflaute_peak_net_load",
+        "utc_start": "2019-12-11T15:00:00Z",
+        "raw_solar_drop_mw": 5.0,
+        "raw_ren_drop_mw": -476.0,
+        "raw_peak_price_eur_mwh": 60.23,
+        "hours": [
+          {
+            "utc_timestamp": "2019-12-11T15:00:00Z",
+            "raw_load_mw": 74057.0,
+            "raw_solar_mw": 5.0,
+            "raw_wind_mw": 9473.0,
+            "raw_price_eur_mwh": 52.86,
+            "city_demand_mw": 175.0,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 22.6,
+            "city_import_tariff_usd": 200.9
+          },
+          {
+            "utc_timestamp": "2019-12-11T16:00:00Z",
+            "raw_load_mw": 74440.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 9954.0,
+            "raw_price_eur_mwh": 60.23,
+            "city_demand_mw": 175.0,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 23.7,
+            "city_import_tariff_usd": 228.9
+          },
+          {
+            "utc_timestamp": "2019-12-11T17:00:00Z",
+            "raw_load_mw": 73939.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 10421.0,
+            "raw_price_eur_mwh": 56.36,
+            "city_demand_mw": 175.0,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 24.8,
+            "city_import_tariff_usd": 214.2
+          }
+        ]
+      },
+      {
+        "source_year": "2019",
+        "stress_tag": "dunkelflaute_peak_net_load",
+        "utc_start": "2019-12-18T15:00:00Z",
+        "raw_solar_drop_mw": 43.0,
+        "raw_ren_drop_mw": -993.0,
+        "raw_peak_price_eur_mwh": 54.19,
+        "hours": [
+          {
+            "utc_timestamp": "2019-12-18T15:00:00Z",
+            "raw_load_mw": 66675.0,
+            "raw_solar_mw": 43.0,
+            "raw_wind_mw": 6139.0,
+            "raw_price_eur_mwh": 51.0,
+            "city_demand_mw": 158.8,
+            "city_solar_mw": 0.1,
+            "city_wind_mw": 14.6,
+            "city_import_tariff_usd": 193.8
+          },
+          {
+            "utc_timestamp": "2019-12-18T16:00:00Z",
+            "raw_load_mw": 69998.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 7175.0,
+            "raw_price_eur_mwh": 54.19,
+            "city_demand_mw": 166.7,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 17.1,
+            "city_import_tariff_usd": 205.9
+          },
+          {
+            "utc_timestamp": "2019-12-18T17:00:00Z",
+            "raw_load_mw": 69640.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 9157.0,
+            "raw_price_eur_mwh": 51.0,
+            "city_demand_mw": 165.8,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 21.8,
+            "city_import_tariff_usd": 193.8
+          }
+        ]
+      }
+    ],
+    "override_edge_cases": [
+      {
+        "source_year": "2019",
+        "stress_tag": "negative_price_or_volatile_wind",
+        "utc_start": "2019-12-08T04:00:00Z",
+        "raw_solar_drop_mw": 0.0,
+        "raw_ren_drop_mw": -1519.0,
+        "raw_peak_price_eur_mwh": -49.91,
+        "hours": [
+          {
+            "utc_timestamp": "2019-12-08T04:00:00Z",
+            "raw_load_mw": 44177.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 34101.0,
+            "raw_price_eur_mwh": -49.91,
+            "city_demand_mw": 105.2,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 15.0
+          },
+          {
+            "utc_timestamp": "2019-12-08T05:00:00Z",
+            "raw_load_mw": 44461.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 35620.0,
+            "raw_price_eur_mwh": -50.43,
+            "city_demand_mw": 105.9,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 15.0
+          },
+          {
+            "utc_timestamp": "2019-12-08T06:00:00Z",
+            "raw_load_mw": 46842.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 36850.0,
+            "raw_price_eur_mwh": -49.95,
+            "city_demand_mw": 111.5,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 15.0
+          }
+        ]
+      },
+      {
+        "source_year": "2019",
+        "stress_tag": "negative_price_or_volatile_wind",
+        "utc_start": "2019-10-27T00:00:00Z",
+        "raw_solar_drop_mw": 0.0,
+        "raw_ren_drop_mw": 324.0,
+        "raw_peak_price_eur_mwh": 0.12,
+        "hours": [
+          {
+            "utc_timestamp": "2019-10-27T00:00:00Z",
+            "raw_load_mw": 38256.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 31913.0,
+            "raw_price_eur_mwh": -29.97,
+            "city_demand_mw": 95.0,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 15.0
+          },
+          {
+            "utc_timestamp": "2019-10-27T01:00:00Z",
+            "raw_load_mw": 38030.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 31589.0,
+            "raw_price_eur_mwh": -9.97,
+            "city_demand_mw": 95.0,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 15.0
+          },
+          {
+            "utc_timestamp": "2019-10-27T02:00:00Z",
+            "raw_load_mw": 37861.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 32390.0,
+            "raw_price_eur_mwh": 0.12,
+            "city_demand_mw": 95.0,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 15.0
+          }
+        ]
+      },
+      {
+        "source_year": "2019",
+        "stress_tag": "negative_price_or_volatile_wind",
+        "utc_start": "2019-09-29T23:00:00Z",
+        "raw_solar_drop_mw": 0.0,
+        "raw_ren_drop_mw": -816.0,
+        "raw_peak_price_eur_mwh": -3.93,
+        "hours": [
+          {
+            "utc_timestamp": "2019-09-29T23:00:00Z",
+            "raw_load_mw": 42509.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 31705.0,
+            "raw_price_eur_mwh": -3.93,
+            "city_demand_mw": 101.2,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 15.0
+          },
+          {
+            "utc_timestamp": "2019-09-30T00:00:00Z",
+            "raw_load_mw": 41904.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 32521.0,
+            "raw_price_eur_mwh": -24.32,
+            "city_demand_mw": 99.8,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 15.0
+          },
+          {
+            "utc_timestamp": "2019-09-30T01:00:00Z",
+            "raw_load_mw": 42616.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 32669.0,
+            "raw_price_eur_mwh": -37.29,
+            "city_demand_mw": 101.5,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 15.0
+          }
+        ]
+      },
+      {
+        "source_year": "2019",
+        "stress_tag": "negative_price_or_volatile_wind",
+        "utc_start": "2019-12-09T00:00:00Z",
+        "raw_solar_drop_mw": 0.0,
+        "raw_ren_drop_mw": -255.0,
+        "raw_peak_price_eur_mwh": -14.99,
+        "hours": [
+          {
+            "utc_timestamp": "2019-12-09T00:00:00Z",
+            "raw_load_mw": 46641.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 35146.0,
+            "raw_price_eur_mwh": -15.1,
+            "city_demand_mw": 111.0,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 15.0
+          },
+          {
+            "utc_timestamp": "2019-12-09T01:00:00Z",
+            "raw_load_mw": 46227.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 35401.0,
+            "raw_price_eur_mwh": -16.09,
+            "city_demand_mw": 110.1,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 15.0
+          },
+          {
+            "utc_timestamp": "2019-12-09T02:00:00Z",
+            "raw_load_mw": 46901.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 35386.0,
+            "raw_price_eur_mwh": -14.99,
+            "city_demand_mw": 111.7,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 15.0
+          }
+        ]
+      },
+      {
+        "source_year": "2019",
+        "stress_tag": "negative_price_or_volatile_wind",
+        "utc_start": "2019-12-24T01:00:00Z",
+        "raw_solar_drop_mw": 0.0,
+        "raw_ren_drop_mw": 247.0,
+        "raw_peak_price_eur_mwh": -4.99,
+        "hours": [
+          {
+            "utc_timestamp": "2019-12-24T01:00:00Z",
+            "raw_load_mw": 38826.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 23038.0,
+            "raw_price_eur_mwh": -5.19,
+            "city_demand_mw": 95.0,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 15.0
+          },
+          {
+            "utc_timestamp": "2019-12-24T02:00:00Z",
+            "raw_load_mw": 38634.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 22791.0,
+            "raw_price_eur_mwh": -7.45,
+            "city_demand_mw": 95.0,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 15.0
+          },
+          {
+            "utc_timestamp": "2019-12-24T03:00:00Z",
+            "raw_load_mw": 39717.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 22093.0,
+            "raw_price_eur_mwh": -4.99,
+            "city_demand_mw": 95.0,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 15.0
+          }
+        ]
+      },
+      {
+        "source_year": "2019",
+        "stress_tag": "negative_price_or_volatile_wind",
+        "utc_start": "2019-12-07T02:00:00Z",
+        "raw_solar_drop_mw": 0.0,
+        "raw_ren_drop_mw": 120.0,
+        "raw_peak_price_eur_mwh": 0.07,
+        "hours": [
+          {
+            "utc_timestamp": "2019-12-07T02:00:00Z",
+            "raw_load_mw": 48272.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 40436.0,
+            "raw_price_eur_mwh": -4.97,
+            "city_demand_mw": 114.9,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 15.0
+          },
+          {
+            "utc_timestamp": "2019-12-07T03:00:00Z",
+            "raw_load_mw": 48276.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 40316.0,
+            "raw_price_eur_mwh": -7.17,
+            "city_demand_mw": 114.9,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 15.0
+          },
+          {
+            "utc_timestamp": "2019-12-07T04:00:00Z",
+            "raw_load_mw": 48650.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 40163.0,
+            "raw_price_eur_mwh": 0.07,
+            "city_demand_mw": 115.8,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 15.0
+          }
+        ]
+      }
+    ]
+  },
+  "holdout_episodes": {
+    "ramp_rate_trap": [
+      {
+        "source_year": "2020",
+        "stress_tag": "renewable_cliff",
+        "utc_start": "2020-03-01T14:00:00Z",
+        "raw_solar_drop_mw": 4912.0,
+        "raw_ren_drop_mw": 10050.0,
+        "raw_peak_price_eur_mwh": 33.07,
+        "hours": [
+          {
+            "utc_timestamp": "2020-03-01T14:00:00Z",
+            "raw_load_mw": 49708.0,
+            "raw_solar_mw": 10333.0,
+            "raw_wind_mw": 29318.0,
+            "raw_price_eur_mwh": 0.03,
+            "city_demand_mw": 118.4,
+            "city_solar_mw": 24.6,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 15.0
+          },
+          {
+            "utc_timestamp": "2020-03-01T15:00:00Z",
+            "raw_load_mw": 50055.0,
+            "raw_solar_mw": 5421.0,
+            "raw_wind_mw": 24180.0,
+            "raw_price_eur_mwh": 15.11,
+            "city_demand_mw": 119.2,
+            "city_solar_mw": 12.9,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 57.4
+          },
+          {
+            "utc_timestamp": "2020-03-01T16:00:00Z",
+            "raw_load_mw": 52878.0,
+            "raw_solar_mw": 1009.0,
+            "raw_wind_mw": 20162.0,
+            "raw_price_eur_mwh": 33.07,
+            "city_demand_mw": 125.9,
+            "city_solar_mw": 2.4,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 125.7
+          }
+        ]
+      },
+      {
+        "source_year": "2020",
+        "stress_tag": "renewable_cliff",
+        "utc_start": "2020-04-06T15:00:00Z",
+        "raw_solar_drop_mw": 7531.0,
+        "raw_ren_drop_mw": 9380.0,
+        "raw_peak_price_eur_mwh": 43.33,
+        "hours": [
+          {
+            "utc_timestamp": "2020-04-06T15:00:00Z",
+            "raw_load_mw": 54367.0,
+            "raw_solar_mw": 13016.0,
+            "raw_wind_mw": 12377.0,
+            "raw_price_eur_mwh": 21.68,
+            "city_demand_mw": 129.4,
+            "city_solar_mw": 31.0,
+            "city_wind_mw": 29.5,
+            "city_import_tariff_usd": 82.4
+          },
+          {
+            "utc_timestamp": "2020-04-06T16:00:00Z",
+            "raw_load_mw": 54957.0,
+            "raw_solar_mw": 5485.0,
+            "raw_wind_mw": 10528.0,
+            "raw_price_eur_mwh": 31.01,
+            "city_demand_mw": 130.8,
+            "city_solar_mw": 13.1,
+            "city_wind_mw": 25.1,
+            "city_import_tariff_usd": 117.8
+          },
+          {
+            "utc_timestamp": "2020-04-06T17:00:00Z",
+            "raw_load_mw": 55429.0,
+            "raw_solar_mw": 870.0,
+            "raw_wind_mw": 9164.0,
+            "raw_price_eur_mwh": 43.33,
+            "city_demand_mw": 132.0,
+            "city_solar_mw": 2.1,
+            "city_wind_mw": 21.8,
+            "city_import_tariff_usd": 164.7
+          }
+        ]
+      }
+    ],
+    "multi_turn_memory": [
+      {
+        "source_year": "2020",
+        "stress_tag": "solar_collapse_multiturn",
+        "utc_start": "2020-03-23T14:00:00Z",
+        "raw_solar_drop_mw": 8067.0,
+        "raw_ren_drop_mw": 8258.0,
+        "raw_peak_price_eur_mwh": 25.95,
+        "hours": [
+          {
+            "utc_timestamp": "2020-03-23T14:00:00Z",
+            "raw_load_mw": 59842.0,
+            "raw_solar_mw": 20355.0,
+            "raw_wind_mw": 14997.0,
+            "raw_price_eur_mwh": 12.01,
+            "city_demand_mw": 142.5,
+            "city_solar_mw": 48.5,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 45.6
+          },
+          {
+            "utc_timestamp": "2020-03-23T15:00:00Z",
+            "raw_load_mw": 58433.0,
+            "raw_solar_mw": 12288.0,
+            "raw_wind_mw": 14806.0,
+            "raw_price_eur_mwh": 17.4,
+            "city_demand_mw": 139.1,
+            "city_solar_mw": 29.3,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 66.1
+          },
+          {
+            "utc_timestamp": "2020-03-23T16:00:00Z",
+            "raw_load_mw": 58755.0,
+            "raw_solar_mw": 4298.0,
+            "raw_wind_mw": 14641.0,
+            "raw_price_eur_mwh": 25.95,
+            "city_demand_mw": 139.9,
+            "city_solar_mw": 10.2,
+            "city_wind_mw": 34.9,
+            "city_import_tariff_usd": 98.6
+          }
+        ]
+      },
+      {
+        "source_year": "2020",
+        "stress_tag": "solar_collapse_multiturn",
+        "utc_start": "2020-03-24T14:00:00Z",
+        "raw_solar_drop_mw": 7859.0,
+        "raw_ren_drop_mw": 7537.0,
+        "raw_peak_price_eur_mwh": 27.75,
+        "hours": [
+          {
+            "utc_timestamp": "2020-03-24T14:00:00Z",
+            "raw_load_mw": 59111.0,
+            "raw_solar_mw": 19858.0,
+            "raw_wind_mw": 14009.0,
+            "raw_price_eur_mwh": 16.65,
+            "city_demand_mw": 140.7,
+            "city_solar_mw": 47.3,
+            "city_wind_mw": 33.4,
+            "city_import_tariff_usd": 63.3
+          },
+          {
+            "utc_timestamp": "2020-03-24T15:00:00Z",
+            "raw_load_mw": 58134.0,
+            "raw_solar_mw": 11999.0,
+            "raw_wind_mw": 14331.0,
+            "raw_price_eur_mwh": 19.79,
+            "city_demand_mw": 138.4,
+            "city_solar_mw": 28.6,
+            "city_wind_mw": 34.1,
+            "city_import_tariff_usd": 75.2
+          },
+          {
+            "utc_timestamp": "2020-03-24T16:00:00Z",
+            "raw_load_mw": 59089.0,
+            "raw_solar_mw": 4286.0,
+            "raw_wind_mw": 14124.0,
+            "raw_price_eur_mwh": 27.75,
+            "city_demand_mw": 140.7,
+            "city_solar_mw": 10.2,
+            "city_wind_mw": 33.6,
+            "city_import_tariff_usd": 105.4
+          }
+        ]
+      }
+    ],
+    "tariff_budget_squeeze": [
+      {
+        "source_year": "2020",
+        "stress_tag": "wholesale_price_spike",
+        "utc_start": "2020-09-21T15:00:00Z",
+        "raw_solar_drop_mw": 5977.0,
+        "raw_ren_drop_mw": 5764.0,
+        "raw_peak_price_eur_mwh": 200.04,
+        "hours": [
+          {
+            "utc_timestamp": "2020-09-21T15:00:00Z",
+            "raw_load_mw": 59924.0,
+            "raw_solar_mw": 8048.0,
+            "raw_wind_mw": 388.0,
+            "raw_price_eur_mwh": 65.0,
+            "city_demand_mw": 142.7,
+            "city_solar_mw": 19.2,
+            "city_wind_mw": 0.9,
+            "city_import_tariff_usd": 247.0
+          },
+          {
+            "utc_timestamp": "2020-09-21T16:00:00Z",
+            "raw_load_mw": 60064.0,
+            "raw_solar_mw": 2071.0,
+            "raw_wind_mw": 601.0,
+            "raw_price_eur_mwh": 90.81,
+            "city_demand_mw": 143.0,
+            "city_solar_mw": 4.9,
+            "city_wind_mw": 1.4,
+            "city_import_tariff_usd": 345.1
+          },
+          {
+            "utc_timestamp": "2020-09-21T17:00:00Z",
+            "raw_load_mw": 60842.0,
+            "raw_solar_mw": 64.0,
+            "raw_wind_mw": 1198.0,
+            "raw_price_eur_mwh": 200.04,
+            "city_demand_mw": 144.9,
+            "city_solar_mw": 0.2,
+            "city_wind_mw": 2.9,
+            "city_import_tariff_usd": 760.2
+          }
+        ]
+      },
+      {
+        "source_year": "2020",
+        "stress_tag": "wholesale_price_spike",
+        "utc_start": "2020-09-15T15:00:00Z",
+        "raw_solar_drop_mw": 6480.0,
+        "raw_ren_drop_mw": 6565.0,
+        "raw_peak_price_eur_mwh": 189.25,
+        "hours": [
+          {
+            "utc_timestamp": "2020-09-15T15:00:00Z",
+            "raw_load_mw": 60431.0,
+            "raw_solar_mw": 9512.0,
+            "raw_wind_mw": 1243.0,
+            "raw_price_eur_mwh": 82.71,
+            "city_demand_mw": 143.9,
+            "city_solar_mw": 22.6,
+            "city_wind_mw": 3.0,
+            "city_import_tariff_usd": 314.3
+          },
+          {
+            "utc_timestamp": "2020-09-15T16:00:00Z",
+            "raw_load_mw": 59471.0,
+            "raw_solar_mw": 3032.0,
+            "raw_wind_mw": 1158.0,
+            "raw_price_eur_mwh": 130.59,
+            "city_demand_mw": 141.6,
+            "city_solar_mw": 7.2,
+            "city_wind_mw": 2.8,
+            "city_import_tariff_usd": 496.2
+          },
+          {
+            "utc_timestamp": "2020-09-15T17:00:00Z",
+            "raw_load_mw": 59149.0,
+            "raw_solar_mw": 190.0,
+            "raw_wind_mw": 1430.0,
+            "raw_price_eur_mwh": 189.25,
+            "city_demand_mw": 140.8,
+            "city_solar_mw": 0.5,
+            "city_wind_mw": 3.4,
+            "city_import_tariff_usd": 719.1
+          }
+        ]
+      }
+    ],
+    "battery_cascade": [
+      {
+        "source_year": "2020",
+        "stress_tag": "dunkelflaute_peak_net_load",
+        "utc_start": "2020-01-23T07:00:00Z",
+        "raw_solar_drop_mw": -1343.0,
+        "raw_ren_drop_mw": -1356.0,
+        "raw_peak_price_eur_mwh": 66.62,
+        "hours": [
+          {
+            "utc_timestamp": "2020-01-23T07:00:00Z",
+            "raw_load_mw": 71644.0,
+            "raw_solar_mw": 253.0,
+            "raw_wind_mw": 4036.0,
+            "raw_price_eur_mwh": 66.62,
+            "city_demand_mw": 170.6,
+            "city_solar_mw": 0.6,
+            "city_wind_mw": 9.6,
+            "city_import_tariff_usd": 253.2
+          },
+          {
+            "utc_timestamp": "2020-01-23T08:00:00Z",
+            "raw_load_mw": 72164.0,
+            "raw_solar_mw": 1596.0,
+            "raw_wind_mw": 4049.0,
+            "raw_price_eur_mwh": 64.86,
+            "city_demand_mw": 171.8,
+            "city_solar_mw": 3.8,
+            "city_wind_mw": 9.6,
+            "city_import_tariff_usd": 246.5
+          },
+          {
+            "utc_timestamp": "2020-01-23T09:00:00Z",
+            "raw_load_mw": 72808.0,
+            "raw_solar_mw": 3185.0,
+            "raw_wind_mw": 3923.0,
+            "raw_price_eur_mwh": 61.68,
+            "city_demand_mw": 173.4,
+            "city_solar_mw": 7.6,
+            "city_wind_mw": 9.3,
+            "city_import_tariff_usd": 234.4
+          }
+        ]
+      },
+      {
+        "source_year": "2020",
+        "stress_tag": "dunkelflaute_peak_net_load",
+        "utc_start": "2020-01-22T17:00:00Z",
+        "raw_solar_drop_mw": 0.0,
+        "raw_ren_drop_mw": 647.0,
+        "raw_peak_price_eur_mwh": 65.09,
+        "hours": [
+          {
+            "utc_timestamp": "2020-01-22T17:00:00Z",
+            "raw_load_mw": 72346.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 5556.0,
+            "raw_price_eur_mwh": 65.09,
+            "city_demand_mw": 172.3,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 13.2,
+            "city_import_tariff_usd": 247.3
+          },
+          {
+            "utc_timestamp": "2020-01-22T18:00:00Z",
+            "raw_load_mw": 70564.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 4909.0,
+            "raw_price_eur_mwh": 59.58,
+            "city_demand_mw": 168.0,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 11.7,
+            "city_import_tariff_usd": 226.4
+          },
+          {
+            "utc_timestamp": "2020-01-22T19:00:00Z",
+            "raw_load_mw": 66622.0,
+            "raw_solar_mw": 0.0,
+            "raw_wind_mw": 4523.0,
+            "raw_price_eur_mwh": 52.52,
+            "city_demand_mw": 158.6,
+            "city_solar_mw": 0.0,
+            "city_wind_mw": 10.8,
+            "city_import_tariff_usd": 199.6
+          }
+        ]
+      }
+    ],
+    "override_edge_cases": [
+      {
+        "source_year": "2020",
+        "stress_tag": "negative_price_or_volatile_wind",
+        "utc_start": "2020-04-21T11:00:00Z",
+        "raw_solar_drop_mw": 1725.0,
+        "raw_ren_drop_mw": 2684.0,
+        "raw_peak_price_eur_mwh": -80.02,
+        "hours": [
+          {
+            "utc_timestamp": "2020-04-21T11:00:00Z",
+            "raw_load_mw": 63805.0,
+            "raw_solar_mw": 31956.0,
+            "raw_wind_mw": 25929.0,
+            "raw_price_eur_mwh": -80.09,
+            "city_demand_mw": 151.9,
+            "city_solar_mw": 55.0,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 15.0
+          },
+          {
+            "utc_timestamp": "2020-04-21T12:00:00Z",
+            "raw_load_mw": 61635.0,
+            "raw_solar_mw": 30231.0,
+            "raw_wind_mw": 24970.0,
+            "raw_price_eur_mwh": -83.94,
+            "city_demand_mw": 146.8,
+            "city_solar_mw": 55.0,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 15.0
+          },
+          {
+            "utc_timestamp": "2020-04-21T13:00:00Z",
+            "raw_load_mw": 60515.0,
+            "raw_solar_mw": 26967.0,
+            "raw_wind_mw": 26403.0,
+            "raw_price_eur_mwh": -80.02,
+            "city_demand_mw": 144.1,
+            "city_solar_mw": 55.0,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 15.0
+          }
+        ]
+      },
+      {
+        "source_year": "2020",
+        "stress_tag": "negative_price_or_volatile_wind",
+        "utc_start": "2020-04-13T12:00:00Z",
+        "raw_solar_drop_mw": 1898.0,
+        "raw_ren_drop_mw": 3569.0,
+        "raw_peak_price_eur_mwh": -74.97,
+        "hours": [
+          {
+            "utc_timestamp": "2020-04-13T12:00:00Z",
+            "raw_load_mw": 45781.0,
+            "raw_solar_mw": 20809.0,
+            "raw_wind_mw": 18015.0,
+            "raw_price_eur_mwh": -78.0,
+            "city_demand_mw": 109.0,
+            "city_solar_mw": 49.5,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 15.0
+          },
+          {
+            "utc_timestamp": "2020-04-13T13:00:00Z",
+            "raw_load_mw": 44717.0,
+            "raw_solar_mw": 18911.0,
+            "raw_wind_mw": 16344.0,
+            "raw_price_eur_mwh": -78.15,
+            "city_demand_mw": 106.5,
+            "city_solar_mw": 45.0,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 15.0
+          },
+          {
+            "utc_timestamp": "2020-04-13T14:00:00Z",
+            "raw_load_mw": 43212.0,
+            "raw_solar_mw": 15499.0,
+            "raw_wind_mw": 17453.0,
+            "raw_price_eur_mwh": -74.97,
+            "city_demand_mw": 102.9,
+            "city_solar_mw": 36.9,
+            "city_wind_mw": 35.0,
+            "city_import_tariff_usd": 15.0
+          }
+        ]
+      }
+    ]
+  }
+}
