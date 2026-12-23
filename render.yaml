@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: gridguard-sentry-agent
+    name: gridguard-control-room
     runtime: docker
     plan: free
     envVars:

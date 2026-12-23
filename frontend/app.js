@@ -37,8 +37,14 @@ async function bootstrap() {
 }
 
 function setProfile(p) {
+  if (activeProfile === p) return;
   activeProfile = p;
   updateProfileButtons();
+  const detail =
+    p === "v1"
+      ? "Switched to v1.0 Baseline (atomic MCP tools, unguarded reasoning tokens, no budget gate). Click Run Turn to reproduce v1 failures."
+      : "Switched to v2.0 Fixed (composite MCP tools, reasoning cap, budget gate). Click Run Turn to verify the Sentry-traced fix.";
+  appendChat("system", detail);
 }
 
 function renderProviderSelect(healthRes) {
