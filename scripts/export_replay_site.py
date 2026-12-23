@@ -69,7 +69,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   <header>
     <div>
       <h1 style="font-size:18px;">GridGuard — Benchmark Trace Replay</h1>
-      <p style="color:var(--mut);font-size:12px;margin-top:3px;">Grounded in real ENTSO-E / OPSD hourly grid recordings (doi:10.25832/time_series/2020-10-06) · No API key required · <a href="/">← Live Control Room</a></p>
+      <p style="color:var(--mut);font-size:12px;margin-top:3px;">Grounded in real ENTSO-E / OPSD hourly grid recordings (doi:10.25832/time_series/2020-10-06) · No API key required · <a href="https://gridguard-sentry-agent.onrender.com/">← Live Control Room</a></p>
     </div>
     <span class="pill replay">RECORDED BENCHMARK REPLAY (NOT LIVE)</span>
   </header>

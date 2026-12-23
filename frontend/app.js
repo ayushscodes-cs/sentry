@@ -23,9 +23,7 @@ async function bootstrap() {
     renderProviderSelect(healthRes);
 
     const envEl = document.getElementById("env-pill");
-    const sentryTag = healthRes.sentry_enabled ? "Sentry LIVE" : "Sentry Local";
-    const llmTag = healthRes.llm_mode === "live_llm" ? `${healthRes.provider}/${healthRes.primary_model}` : "Offline Preview";
-    envEl.textContent = `${sentryTag} · ${llmTag}`;
+    envEl.textContent = healthRes.sentry_enabled ? "Sentry Live" : "Local Mode";
 
     renderScenarioList();
     if (scenarios.length > 0) {
@@ -374,10 +372,10 @@ function renderGridState(state) {
   const floorPct = Math.max(0, Math.min(100, state.battery.min_soc_floor_pct));
   const bessOk = socPct >= floorPct;
   document.getElementById("bess-soc-txt").textContent = `${socPct.toFixed(1)}%`;
-  document.getElementById("bess-soc-bar").setAttribute("width", String((socPct / 100) * 172));
+  document.getElementById("bess-soc-bar").setAttribute("width", String((socPct / 100) * 192));
   document.getElementById("bess-soc-bar").setAttribute("fill", bessOk ? "#15803D" : "#B91C1C");
-  document.getElementById("bess-floor-line").setAttribute("x1", String(12 + (floorPct / 100) * 172));
-  document.getElementById("bess-floor-line").setAttribute("x2", String(12 + (floorPct / 100) * 172));
+  document.getElementById("bess-floor-line").setAttribute("x1", String(12 + (floorPct / 100) * 192));
+  document.getElementById("bess-floor-line").setAttribute("x2", String(12 + (floorPct / 100) * 192));
   document.getElementById("bess-box").setAttribute("stroke", bessOk ? "#D1CEC7" : "#B91C1C");
   const dMw = state.battery.dispatch_mw;
   const dMode = dMw > 0.1 ? `Discharging +${dMw} MW` : dMw < -0.1 ? `Charging ${dMw} MW` : "0.0 MW (Hold)";
@@ -398,7 +396,7 @@ function renderGridState(state) {
 
   genOrder.forEach((gid, idx) => {
     const g = state.generators[gid];
-    const y = 46 + idx * 60;
+    const y = 40 + idx * 57;
     const stroke = !g.online ? "#B91C1C" : g.cost_per_mwh >= 250 ? "#B45309" : g.output_mw > 0 ? "#18181B" : "#D1CEC7";
     const fillCard = !g.online ? "#FEF2F2" : "#FFFFFF";
     const barColor = !g.online ? "#B91C1C" : g.cost_per_mwh >= 250 ? "#B45309" : "#D95D39";
@@ -412,21 +410,21 @@ function renderGridState(state) {
     }[gid] || g.name;
 
     genLayer.innerHTML += `
-      <g transform="translate(18, ${y})">
-        <rect width="232" height="48" rx="6" fill="${fillCard}" stroke="${stroke}" stroke-width="${!g.online ? 1.6 : 1.1}" />
-        <text x="10" y="19" fill="#18181B" font-size="11" font-weight="700"><tspan fill="#52525B" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9.5">${genCodes[gid]}</tspan>  ${genShort}</text>
-        <text x="222" y="19" fill="${g.online ? "#18181B" : "#B91C1C"}" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="700" text-anchor="end">${g.online ? g.output_mw.toFixed(1) + " MW" : "OFFLINE"}</text>
-        <rect x="10" y="30" width="106" height="5" rx="2" fill="#F2F0EA" />
-        <rect x="10" y="30" width="${Math.round(mwRatio * 106)}" height="5" rx="2" fill="${barColor}" />
-        <text x="222" y="37" fill="${g.cost_per_mwh >= 250 ? "#B45309" : "#52525B"}" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9.5" text-anchor="end">$${g.cost_per_mwh}/MWh${g.max_ramp_mw > 0 ? " · ±" + g.max_ramp_mw + "MW" : ""}</text>
+      <g transform="translate(14, ${y})">
+        <rect width="236" height="48" rx="6" fill="${fillCard}" stroke="${stroke}" stroke-width="${!g.online ? 1.8 : 1.2}" />
+        <text x="10" y="19" fill="#18181B" font-size="12" font-weight="700"><tspan fill="#52525B" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10">${genCodes[gid]}</tspan> ${genShort}</text>
+        <text x="226" y="19" fill="${g.online ? "#18181B" : "#B91C1C"}" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="700" text-anchor="end">${g.online ? g.output_mw.toFixed(1) + " MW" : "OFFLINE"}</text>
+        <rect x="10" y="30" width="96" height="5" rx="2" fill="#F2F0EA" />
+        <rect x="10" y="30" width="${Math.round(mwRatio * 96)}" height="5" rx="2" fill="${barColor}" />
+        <text x="226" y="38" fill="${g.cost_per_mwh >= 250 ? "#B45309" : "#52525B"}" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10" text-anchor="end">$${g.cost_per_mwh}/MWh${g.max_ramp_mw > 0 ? " · ±" + g.max_ramp_mw + "MW" : ""}</text>
       </g>
     `;
 
     const activeFlow = g.online && g.output_mw > 0.5;
     condLayer.innerHTML += `
-      <path d="M 250 ${y + 24} C 330 ${y + 24}, 375 ${y + 24}, 456 ${y + 24}"
+      <path d="M 250 ${y + 24} L 366 ${y + 24}"
         fill="none" stroke="${activeFlow ? (g.cost_per_mwh >= 250 ? "#B45309" : "#D95D39") : "#E4E2DD"}"
-        stroke-width="${activeFlow ? Math.max(1.5, Math.min(3.5, g.output_mw / 15)) : 1.2}"
+        stroke-width="${activeFlow ? Math.max(1.8, Math.min(3.8, g.output_mw / 14)) : 1.3}"
         class="${activeFlow ? "flow-line" : ""}" />
     `;
   });
@@ -434,12 +432,12 @@ function renderGridState(state) {
   // BESS Conduit to Busbar
   const bessActive = Math.abs(state.battery.dispatch_mw) > 0.5;
   condLayer.innerHTML += `
-    <line x1="460" y1="326" x2="460" y2="346" stroke="${bessActive ? "#15803D" : "#D1CEC7"}" stroke-width="${bessActive ? 3 : 1.5}" class="${bessActive ? "flow-line" : ""}" />
+    <line x1="370" y1="318" x2="370" y2="336" stroke="${bessActive ? "#15803D" : "#D1CEC7"}" stroke-width="${bessActive ? 3.2 : 1.6}" class="${bessActive ? "flow-line" : ""}" />
   `;
 
   zoneOrder.forEach((zid, idx) => {
     const z = state.zones[zid];
-    const y = 46 + idx * 60;
+    const y = 40 + idx * 57;
     const isBlackout = z.blackout_mw > 0.01;
     const isShed = z.shed_mw > 0.01;
     const stroke = isBlackout ? "#B91C1C" : isShed ? "#B45309" : z.priority === 1 ? "#15803D" : "#D1CEC7";
@@ -454,25 +452,25 @@ function renderGridState(state) {
     const zoneShort = {
       hospital: "St. Jude Hospital",
       water_plant: "Metro Water Plant",
-      transit_hub: "Central Transit Hub",
-      commercial: "Downtown Financial",
-      residential: "Residential North",
+      transit_hub: "Central Transit",
+      commercial: "Downtown Fin.",
+      residential: "Residential N.",
     }[zid] || z.name;
 
     zoneLayer.innerHTML += `
-      <g transform="translate(662, ${y})">
-        <rect width="240" height="48" rx="6" fill="${fillCard}" stroke="${stroke}" stroke-width="${isBlackout ? 1.8 : 1.1}" />
-        <text x="10" y="19" fill="#18181B" font-size="11" font-weight="700">${zoneShort}</text>
-        <text x="230" y="19" fill="#18181B" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="700" text-anchor="end">${z.demand_mw.toFixed(1)} MW</text>
-        <text x="10" y="37" fill="${isBlackout ? "#B91C1C" : isShed ? "#B45309" : "#15803D"}" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">${statusTxt}</text>
-        <text x="230" y="37" fill="#52525B" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9.5" text-anchor="end">P${z.priority} · shed ≤${z.max_shed_mw}MW</text>
+      <g transform="translate(486, ${y})">
+        <rect width="240" height="48" rx="6" fill="${fillCard}" stroke="${stroke}" stroke-width="${isBlackout ? 1.8 : 1.2}" />
+        <text x="10" y="19" fill="#18181B" font-size="12" font-weight="700">${zoneShort}</text>
+        <text x="230" y="19" fill="#18181B" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="700" text-anchor="end">${z.demand_mw.toFixed(1)} MW</text>
+        <text x="10" y="38" fill="${isBlackout ? "#B91C1C" : isShed ? "#B45309" : "#15803D"}" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10" font-weight="700">${statusTxt}</text>
+        <text x="230" y="38" fill="#52525B" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10" text-anchor="end">P${z.priority} · shed ≤${z.max_shed_mw}MW</text>
       </g>
     `;
 
     condLayer.innerHTML += `
-      <path d="M 464 ${y + 24} C 545 ${y + 24}, 585 ${y + 24}, 662 ${y + 24}"
+      <path d="M 374 ${y + 24} L 486 ${y + 24}"
         fill="none" stroke="${isBlackout ? "#B91C1C" : isShed ? "#B45309" : "#15803D"}"
-        stroke-width="${Math.max(1.5, Math.min(3.5, z.demand_mw / 11))}"
+        stroke-width="${Math.max(1.8, Math.min(3.8, z.demand_mw / 10))}"
         class="${isBlackout ? "" : "flow-line"}" />
     `;
   });

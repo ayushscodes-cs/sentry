@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GridGuard — Multi-Agent Microgrid Control Room</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2318181B'/><path d='M18 5L9 18h6l-1 9 9-13h-6l1-9z' fill='%23D95D39'/></svg>" />
-  <link rel="stylesheet" href="/static/styles.css?v=2" />
+  <link rel="stylesheet" href="/static/styles.css?v=3" />
 </head>
 <body>
   <header class="topbar">
@@ -21,11 +21,11 @@
         <option value="google">Google · gemini-3.5-flash</option>
         <option value="openrouter">OpenRouter · gemma-4-31b</option>
       </select>
-      <div class="profile-toggle" title="Switch between v1.0 Baseline and v2.0 Fixed">
-        <button id="btn-v1" class="seg-btn active" onclick="setProfile('v1')">v1.0</button>
-        <button id="btn-v2" class="seg-btn" onclick="setProfile('v2')">v2.0</button>
+      <div class="profile-toggle" title="Compare v1.0 Baseline (unfixed bugs) vs v2.0 Fixed (composite MCP + budget gate)">
+        <button id="btn-v1" class="seg-btn active" onclick="setProfile('v1')">v1 Buggy</button>
+        <button id="btn-v2" class="seg-btn" onclick="setProfile('v2')">v2 Fixed</button>
       </div>
-      <span class="env-pill" id="env-pill">Connecting</span>
+      <span class="env-pill" id="env-pill">Sentry Live</span>
     </div>
   </header>
 
@@ -104,40 +104,40 @@
       </div>
 
       <div class="svg-stage">
-        <svg id="grid-svg" viewBox="0 0 920 475" preserveAspectRatio="xMidYMid meet">
+        <svg id="grid-svg" viewBox="0 0 740 442" preserveAspectRatio="xMidYMid meet">
           <!-- Background Architectural Grid -->
-          <rect x="0" y="0" width="920" height="475" fill="#FFFFFF" stroke="#E4E2DD" stroke-width="1" rx="6" />
+          <rect x="0" y="0" width="740" height="442" fill="#FFFFFF" stroke="#E4E2DD" stroke-width="1" rx="6" />
           <g stroke="#F1EFE9" stroke-width="1">
-            <line x1="0" y1="95" x2="920" y2="95" />
-            <line x1="0" y1="190" x2="920" y2="190" />
-            <line x1="0" y1="285" x2="920" y2="285" />
-            <line x1="0" y1="380" x2="920" y2="380" />
-            <line x1="230" y1="0" x2="230" y2="475" />
-            <line x1="460" y1="0" x2="460" y2="475" />
-            <line x1="690" y1="0" x2="690" y2="475" />
+            <line x1="0" y1="88" x2="740" y2="88" />
+            <line x1="0" y1="176" x2="740" y2="176" />
+            <line x1="0" y1="264" x2="740" y2="264" />
+            <line x1="0" y1="352" x2="740" y2="352" />
+            <line x1="185" y1="0" x2="185" y2="442" />
+            <line x1="370" y1="0" x2="370" y2="442" />
+            <line x1="555" y1="0" x2="555" y2="442" />
           </g>
 
           <!-- Section Titles -->
-          <text x="134" y="27" fill="#52525B" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle" letter-spacing="1.2">GENERATION &amp; IMPORTS</text>
-          <text x="460" y="27" fill="#52525B" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle" letter-spacing="1.2">138KV BUS &amp; BESS</text>
-          <text x="782" y="27" fill="#52525B" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle" letter-spacing="1.2">CITY LOAD ZONES</text>
+          <text x="130" y="25" fill="#52525B" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1">POWER SOURCES (SUPPLY)</text>
+          <text x="370" y="25" fill="#52525B" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1">138KV BUS</text>
+          <text x="606" y="25" fill="#52525B" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1">CITY ZONES (DEMAND)</text>
 
           <!-- Dynamic Conduits Layer -->
           <g id="svg-conduits"></g>
 
           <!-- Central 138kV Substation Bus Bar (Flat Charcoal) -->
-          <rect x="456" y="54" width="8" height="272" rx="3" fill="#18181B" id="svg-busbar" />
+          <rect x="366" y="48" width="8" height="270" rx="3" fill="#18181B" id="svg-busbar" />
 
           <!-- Battery Storage Node (Bottom Center) -->
-          <g transform="translate(362, 346)" id="node-battery">
-            <rect width="196" height="102" rx="6" fill="#FFFFFF" stroke="#D1CEC7" stroke-width="1.2" id="bess-box" />
-            <text x="12" y="22" fill="#18181B" font-size="11.5" font-weight="700">Megapack BESS</text>
-            <text x="184" y="22" fill="#18181B" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" text-anchor="end" id="bess-soc-txt">65.0%</text>
-            <rect x="12" y="33" width="172" height="10" rx="3" fill="#F2F0EA" />
-            <rect x="12" y="33" width="112" height="10" rx="3" fill="#15803D" id="bess-soc-bar" />
-            <line x1="38" y1="30" x2="38" y2="46" stroke="#B45309" stroke-width="2" id="bess-floor-line" />
-            <text x="12" y="65" fill="#52525B" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10" id="bess-dispatch-txt">Dispatch: 0.0 MW (Hold)</text>
-            <text x="12" y="84" fill="#B45309" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10" font-weight="600" id="bess-floor-txt">Safety Floor: 15% SoC</text>
+          <g transform="translate(262, 336)" id="node-battery">
+            <rect width="216" height="92" rx="6" fill="#FFFFFF" stroke="#D1CEC7" stroke-width="1.3" id="bess-box" />
+            <text x="12" y="21" fill="#18181B" font-size="12.5" font-weight="700">Megapack BESS</text>
+            <text x="204" y="21" fill="#18181B" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12.5" font-weight="700" text-anchor="end" id="bess-soc-txt">65.0%</text>
+            <rect x="12" y="31" width="192" height="10" rx="3" fill="#F2F0EA" />
+            <rect x="12" y="31" width="124" height="10" rx="3" fill="#15803D" id="bess-soc-bar" />
+            <line x1="41" y1="28" x2="41" y2="44" stroke="#B45309" stroke-width="2" id="bess-floor-line" />
+            <text x="12" y="61" fill="#52525B" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5" id="bess-dispatch-txt">Dispatch: 0.0 MW (Hold)</text>
+            <text x="12" y="79" fill="#B45309" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="600" id="bess-floor-txt">Safety Floor: 15% SoC</text>
           </g>
 
           <!-- Dynamic Nodes Layer -->
@@ -195,6 +195,6 @@
     </section>
   </main>
 
-  <script src="/static/app.js?v=2"></script>
+  <script src="/static/app.js?v=3"></script>
 </body>
 </html>
