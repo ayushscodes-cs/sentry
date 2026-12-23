@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GridGuard — Multi-Agent Microgrid Control Room (Sentry Agent Tracing)</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23070b13'/><text x='16' y='23' font-size='20' text-anchor='middle'>⚡</text></svg>" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
@@ -43,7 +44,7 @@
       <a href="/replay/" target="_blank" class="btn-secondary" style="text-decoration:none;font-size:11.5px;padding:6px 10px;" title="Browse all recorded benchmark runs without needing an API key">📼 Recorded Replay</a>
       <select id="provider-select" title="Switch live LLM provider" onchange="onProviderChange()">
         <option value="groq">Groq (gpt-oss-120b)</option>
-        <option value="google">Google (gemini-2.5-flash)</option>
+        <option value="google">Google (gemini-3.5-flash)</option>
         <option value="openrouter">OpenRouter (gemma-4-31b)</option>
       </select>
       <div class="profile-toggle" title="Toggle between Baseline v1.0.0 and Sentry-Optimized v2.0.0">
@@ -58,7 +59,7 @@
     <!-- LEFT: Scenario & Crisis Injection Panel -->
     <aside class="panel left-panel">
       <div class="panel-header">
-        <h2>Crisis Scenarios (50)</h2>
+        <h2>OPSD Scenarios (40)</h2>
         <select id="category-filter" onchange="renderScenarioList()">
           <option value="all">All Categories</option>
           <option value="multi_turn_memory">Multi-Turn Memory</option>
@@ -104,7 +105,7 @@
       </div>
 
       <div class="svg-stage">
-        <svg id="grid-svg" viewBox="0 0 860 470" preserveAspectRatio="xMidYMid meet">
+        <svg id="grid-svg" viewBox="0 0 920 475" preserveAspectRatio="xMidYMid meet">
           <defs>
             <linearGradient id="busGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.9" />
@@ -120,30 +121,30 @@
           </defs>
 
           <!-- Background Tactical Grid -->
-          <rect x="0" y="0" width="860" height="470" fill="#070b13" rx="10" />
+          <rect x="0" y="0" width="920" height="475" fill="#070b13" rx="10" />
           <g stroke="#132035" stroke-width="1" opacity="0.7">
-            <line x1="0" y1="94" x2="860" y2="94" />
-            <line x1="0" y1="188" x2="860" y2="188" />
-            <line x1="0" y1="282" x2="860" y2="282" />
-            <line x1="0" y1="376" x2="860" y2="376" />
-            <line x1="215" y1="0" x2="215" y2="470" />
-            <line x1="430" y1="0" x2="430" y2="470" />
-            <line x1="645" y1="0" x2="645" y2="470" />
+            <line x1="0" y1="95" x2="920" y2="95" />
+            <line x1="0" y1="190" x2="920" y2="190" />
+            <line x1="0" y1="285" x2="920" y2="285" />
+            <line x1="0" y1="380" x2="920" y2="380" />
+            <line x1="230" y1="0" x2="230" y2="475" />
+            <line x1="460" y1="0" x2="460" y2="475" />
+            <line x1="690" y1="0" x2="690" y2="475" />
           </g>
 
           <!-- Section Titles -->
-          <text x="110" y="26" fill="#64748b" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1.4">GENERATION &amp; IMPORTS</text>
-          <text x="430" y="26" fill="#64748b" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1.4">SUBSTATION BUS &amp; BESS</text>
-          <text x="745" y="26" fill="#64748b" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1.4">CITY LOAD ZONES</text>
+          <text x="132" y="26" fill="#64748b" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1.4">GENERATION &amp; IMPORTS</text>
+          <text x="460" y="26" fill="#64748b" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1.4">SUBSTATION BUS &amp; BESS</text>
+          <text x="782" y="26" fill="#64748b" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1.4">CITY LOAD ZONES</text>
 
           <!-- Dynamic Conduits Layer -->
           <g id="svg-conduits"></g>
 
           <!-- Central 138kV Substation Bus Bar -->
-          <rect x="424" y="55" width="12" height="270" rx="6" fill="url(#busGrad)" filter="url(#glow)" id="svg-busbar" />
+          <rect x="454" y="55" width="12" height="270" rx="6" fill="url(#busGrad)" filter="url(#glow)" id="svg-busbar" />
 
           <!-- Battery Storage Node (Bottom Center) -->
-          <g transform="translate(335, 345)" id="node-battery">
+          <g transform="translate(365, 345)" id="node-battery">
             <rect width="190" height="102" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8" id="bess-box" />
             <text x="14" y="22" fill="#e2e8f0" font-size="12" font-weight="700">🔋 Megapack BESS</text>
             <text x="176" y="22" fill="#38bdf8" font-size="12" font-weight="700" text-anchor="end" id="bess-soc-txt">65%</text>

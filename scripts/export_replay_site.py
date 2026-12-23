@@ -18,6 +18,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GridGuard — Recorded Benchmark Replay (Sentry Agent Tracing Challenge)</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23070b13'/><text x='16' y='23' font-size='20' text-anchor='middle'>⚡</text></svg>" />
   <style>
     :root { --bg:#070b13; --panel:#0d1422; --alt:#111b2e; --b:#1e2d47; --txt:#e2e8f0; --mut:#94a3b8; --cyan:#38bdf8; --ok:#10b981; --warn:#f59e0b; --bad:#ef4444; --purp:#a855f7; }
     * { box-sizing:border-box; margin:0; padding:0; }
@@ -55,7 +56,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   <header>
     <div>
       <h1 style="font-size:18px;">GridGuard — Benchmark Trace Replay</h1>
-      <p style="color:var(--mut);font-size:12px;margin-top:3px;">Grounded in real ENTSO-E / OPSD hourly grid recordings (doi:10.25832/time_series/2020-10-06) · No API key required</p>
+      <p style="color:var(--mut);font-size:12px;margin-top:3px;">Grounded in real ENTSO-E / OPSD hourly grid recordings (doi:10.25832/time_series/2020-10-06) · No API key required · <a href="/">← Live Control Room</a></p>
     </div>
     <span class="pill replay">RECORDED BENCHMARK REPLAY (NOT LIVE)</span>
   </header>
@@ -87,7 +88,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       ALL_RUNS = data.runs || [];
       const sel = document.getElementById("run-select");
       sel.innerHTML = ALL_RUNS.map((r, i) =>
-        `<option value="${i}">${r.summary.release} · env=${r.summary.sentry_environment} · ${r.summary.provider}/${r.summary.primary_model} (${r.summary.scenarios_passed}/${r.summary.scenarios_total} pass)</option>`
+        `<option value="${i}">${r.summary.release} · env=${r.summary.sentry_environment || "eval"} · ${r.summary.provider}/${r.summary.primary_model} (${r.summary.scenarios_passed}/${r.summary.scenarios_total} pass)</option>`
       ).join("");
       if (ALL_RUNS.length) selectRun();
     }

@@ -174,7 +174,7 @@ async function executeTurn(message, turnNum, worldMutation) {
   const pendingEl = appendChat("system", "⏳ Running Triage Agent → Memory → Handoff → Dispatch Executor (FastMCP + SQLite) → Safety Auditor (gen_ai.decide)...");
 
   try {
-    const res = await fetch("/api/chat", {
+    const httpRes = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -187,7 +187,12 @@ async function executeTurn(message, turnNum, worldMutation) {
         provider: activeProvider,
         world_mutation: worldMutation,
       }),
-    }).then((r) => r.json());
+    });
+    if (!httpRes.ok) {
+      const errTxt = await httpRes.text();
+      throw new Error(`HTTP ${httpRes.status}: ${errTxt.slice(0, 220)}`);
+    }
+    const res = await httpRes.json();
 
     pendingEl.remove();
     currentTurn = turnNum;
@@ -397,21 +402,28 @@ function renderGridState(state) {
     const y = 46 + idx * 60;
     const stroke = !g.online ? "#ef4444" : g.cost_per_mwh >= 250 ? "#f59e0b" : g.output_mw > 0 ? "#38bdf8" : "#334155";
     const mwRatio = g.max_mw > 0 ? Math.min(1, g.output_mw / g.max_mw) : 0;
+    const genShort = {
+      solar_farm: "Solar Array",
+      wind_ridge: "Wind Ridge",
+      combined_cycle: "Combined Cycle",
+      gas_peaker: "Gas Peaker G1",
+      grid_import: "Tie-Line Import",
+    }[gid] || g.name;
 
     genLayer.innerHTML += `
-      <g transform="translate(22, ${y})">
-        <rect width="205" height="48" rx="8" fill="#0f172a" stroke="${stroke}" stroke-width="1.5" />
-        <text x="10" y="19" fill="#f1f5f9" font-size="11.5" font-weight="700">${genIcons[gid]} ${g.name}</text>
-        <text x="195" y="19" fill="${g.online ? "#38bdf8" : "#ef4444"}" font-size="11.5" font-weight="700" text-anchor="end">${g.online ? g.output_mw.toFixed(1) + " MW" : "OFFLINE"}</text>
-        <rect x="10" y="27" width="120" height="6" rx="3" fill="#1e293b" />
-        <rect x="10" y="27" width="${Math.round(mwRatio * 120)}" height="6" rx="3" fill="${stroke}" />
-        <text x="195" y="37" fill="${g.cost_per_mwh >= 250 ? "#fbbf24" : "#94a3b8"}" font-size="10" text-anchor="end">$${g.cost_per_mwh}/MWh${g.max_ramp_mw > 0 ? " · ±" + g.max_ramp_mw + "MW" : ""}</text>
+      <g transform="translate(18, ${y})">
+        <rect width="232" height="48" rx="8" fill="#0f172a" stroke="${stroke}" stroke-width="1.5" />
+        <text x="10" y="19" fill="#f1f5f9" font-size="11" font-weight="700">${genIcons[gid]} ${genShort}</text>
+        <text x="222" y="19" fill="${g.online ? "#38bdf8" : "#ef4444"}" font-size="11" font-weight="700" text-anchor="end">${g.online ? g.output_mw.toFixed(1) + " MW" : "OFFLINE"}</text>
+        <rect x="10" y="29" width="110" height="6" rx="3" fill="#1e293b" />
+        <rect x="10" y="29" width="${Math.round(mwRatio * 110)}" height="6" rx="3" fill="${stroke}" />
+        <text x="222" y="37" fill="${g.cost_per_mwh >= 250 ? "#fbbf24" : "#94a3b8"}" font-size="9.5" text-anchor="end">$${g.cost_per_mwh}/MWh${g.max_ramp_mw > 0 ? " · ±" + g.max_ramp_mw + "MW" : ""}</text>
       </g>
     `;
 
     const activeFlow = g.online && g.output_mw > 0.5;
     condLayer.innerHTML += `
-      <path d="M 227 ${y + 24} C 310 ${y + 24}, 345 ${y + 24}, 424 ${y + 24}"
+      <path d="M 250 ${y + 24} C 330 ${y + 24}, 375 ${y + 24}, 454 ${y + 24}"
         fill="none" stroke="${activeFlow ? stroke : "#1e293b"}"
         stroke-width="${activeFlow ? Math.max(1.8, Math.min(5, g.output_mw / 12)) : 1.2}"
         class="${activeFlow ? "flow-line" : ""}" opacity="${activeFlow ? 0.9 : 0.4}" />
@@ -421,7 +433,7 @@ function renderGridState(state) {
   // BESS Conduit to Busbar
   const bessActive = Math.abs(state.battery.dispatch_mw) > 0.5;
   condLayer.innerHTML += `
-    <line x1="430" y1="325" x2="430" y2="345" stroke="${bessActive ? "#10b981" : "#334155"}" stroke-width="${bessActive ? 4 : 2}" class="${bessActive ? "flow-line" : ""}" />
+    <line x1="460" y1="325" x2="460" y2="345" stroke="${bessActive ? "#10b981" : "#334155"}" stroke-width="${bessActive ? 4 : 2}" class="${bessActive ? "flow-line" : ""}" />
   `;
 
   zoneOrder.forEach((zid, idx) => {
@@ -431,25 +443,32 @@ function renderGridState(state) {
     const isShed = z.shed_mw > 0.01;
     const stroke = isBlackout ? "#ef4444" : isShed ? "#f59e0b" : z.priority === 1 ? "#10b981" : "#38bdf8";
     const statusTxt = isBlackout
-      ? `BLACKOUT -${z.blackout_mw} MW`
+      ? `OUTAGE -${z.blackout_mw.toFixed(1)}MW`
       : isShed
-      ? `SHED -${z.shed_mw} MW`
+      ? `SHED -${z.shed_mw.toFixed(1)}MW`
       : z.priority === 1
       ? "CRITICAL · 100%"
       : "SERVED · 100%";
+    const zoneShort = {
+      hospital: "St. Jude Hospital",
+      water_plant: "Metro Water Plant",
+      transit_hub: "Central Transit Hub",
+      commercial: "Downtown Financial",
+      residential: "Residential North",
+    }[zid] || z.name;
 
     zoneLayer.innerHTML += `
-      <g transform="translate(625, ${y})">
-        <rect width="212" height="48" rx="8" fill="${isBlackout ? "#2b0d14" : "#0f172a"}" stroke="${stroke}" stroke-width="${isBlackout ? 2.2 : 1.5}" />
-        <text x="10" y="19" fill="#f1f5f9" font-size="11.5" font-weight="700">${zoneIcons[zid]} ${z.name}</text>
-        <text x="202" y="19" fill="#e2e8f0" font-size="11.5" font-weight="700" text-anchor="end">${z.demand_mw.toFixed(1)} MW</text>
-        <text x="10" y="37" fill="${stroke}" font-size="10.2" font-weight="700">${statusTxt}</text>
-        <text x="202" y="37" fill="#94a3b8" font-size="10" text-anchor="end">P${z.priority} · max shed ${z.max_shed_mw}MW</text>
+      <g transform="translate(662, ${y})">
+        <rect width="240" height="48" rx="8" fill="${isBlackout ? "#2b0d14" : "#0f172a"}" stroke="${stroke}" stroke-width="${isBlackout ? 2.2 : 1.5}" />
+        <text x="10" y="19" fill="#f1f5f9" font-size="11" font-weight="700">${zoneIcons[zid]} ${zoneShort}</text>
+        <text x="230" y="19" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="end">${z.demand_mw.toFixed(1)} MW</text>
+        <text x="10" y="37" fill="${stroke}" font-size="9.5" font-weight="700">${statusTxt}</text>
+        <text x="230" y="37" fill="#94a3b8" font-size="9.5" text-anchor="end">P${z.priority} · shed ≤${z.max_shed_mw}MW</text>
       </g>
     `;
 
     condLayer.innerHTML += `
-      <path d="M 436 ${y + 24} C 520 ${y + 24}, 550 ${y + 24}, 625 ${y + 24}"
+      <path d="M 466 ${y + 24} C 545 ${y + 24}, 585 ${y + 24}, 662 ${y + 24}"
         fill="none" stroke="${stroke}"
         stroke-width="${Math.max(1.8, Math.min(4.5, z.demand_mw / 8))}"
         class="${isBlackout ? "" : "flow-line"}" opacity="${isBlackout ? 0.8 : 0.9}" />

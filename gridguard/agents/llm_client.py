@@ -34,6 +34,7 @@ class LLMResponse:
     reasoning_tokens: int = 0
     cached_tokens: int = 0
     estimated_cost_usd: float = 0.0
+    raw_assistant_message: dict[str, Any] | None = None
 
 
 def _to_otel_messages(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -214,6 +215,16 @@ class LLMClient:
                     # Estimate reasoning subset when provider returns reasoning_content without split details
                     reasoning_tok = min(out_tok, max(1, len(reasoning) // 4))
 
+                raw_dump = msg.model_dump(exclude_none=True)
+                raw_assistant_msg: dict[str, Any] = {
+                    "role": "assistant",
+                    "content": raw_dump.get("content") or "",
+                }
+                if raw_dump.get("tool_calls"):
+                    raw_assistant_msg["tool_calls"] = raw_dump["tool_calls"]
+                if raw_dump.get("extra_content"):
+                    raw_assistant_msg["extra_content"] = raw_dump["extra_content"]
+
                 resp = LLMResponse(
                     content=cleaned_text,
                     reasoning=reasoning,
@@ -226,6 +237,7 @@ class LLMClient:
                     reasoning_tokens=reasoning_tok,
                     cached_tokens=cached_tok,
                     estimated_cost_usd=estimate_cost_usd(completion.model or model, in_tok, out_tok),
+                    raw_assistant_message=raw_assistant_msg,
                 )
 
             # Populate Sentry 3.x response & usage attributes

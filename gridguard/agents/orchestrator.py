@@ -511,20 +511,23 @@ class GridGuardOrchestrator:
                                 final_reply = resp.content or "Grid dispatch sequence completed."
                                 break
 
-                            exec_messages.append(
-                                {
-                                    "role": "assistant",
-                                    "content": resp.content or "",
-                                    "tool_calls": [
-                                        {
-                                            "id": tc.id,
-                                            "type": "function",
-                                            "function": {"name": tc.name, "arguments": json.dumps(tc.arguments)},
-                                        }
-                                        for tc in resp.tool_calls
-                                    ],
-                                }
-                            )
+                            if resp.raw_assistant_message:
+                                exec_messages.append(resp.raw_assistant_message)
+                            else:
+                                exec_messages.append(
+                                    {
+                                        "role": "assistant",
+                                        "content": resp.content or "",
+                                        "tool_calls": [
+                                            {
+                                                "id": tc.id,
+                                                "type": "function",
+                                                "function": {"name": tc.name, "arguments": json.dumps(tc.arguments)},
+                                            }
+                                            for tc in resp.tool_calls
+                                        ],
+                                    }
+                                )
 
                             # Execute independent read/batch tool calls concurrently in v2, sequentially in v1
                             async def _exec_one(tc_item):

@@ -5,9 +5,30 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 from pathlib import Path
-from dotenv import load_dotenv
+from dotenv import dotenv_values, load_dotenv
 
-load_dotenv(override=False)
+_RUNTIME_OVERRIDE_KEYS = {
+    "OFFLINE_MOCK_LLM",
+    "ACTIVE_PROVIDER",
+    "AGENT_PROFILE",
+    "APP_RELEASE",
+    "SENTRY_ENVIRONMENT",
+    "MCP_SERVER_URL",
+    "GRIDGUARD_DB_PATH",
+}
+
+
+def _sync_dotenv() -> None:
+    """Load `.env` so updated local API keys override stale OS env vars while preserving CLI/test runtime overrides."""
+    load_dotenv(override=False)
+    env_path = Path(".env")
+    if env_path.exists():
+        for k, v in dotenv_values(env_path).items():
+            if v is not None and k not in _RUNTIME_OVERRIDE_KEYS:
+                os.environ[k] = v
+
+
+_sync_dotenv()
 
 
 # Approximate USD per 1M tokens (input, output) for local cost reporting alongside Sentry's estimates
@@ -102,7 +123,7 @@ class Settings:
 
 def get_settings(provider_override: str | None = None) -> Settings:
     """Load active provider settings cleanly from environment (supports groq, google, openrouter)."""
-    load_dotenv(override=False)
+    _sync_dotenv()
     active = (provider_override or os.getenv("ACTIVE_PROVIDER") or os.getenv("LLM_PROVIDER_NAME") or "groq").strip().lower()
 
     if active in PROVIDER_DEFAULTS:
