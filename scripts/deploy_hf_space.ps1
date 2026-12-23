@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Push GridGuard to a Hugging Face Docker Space (without cluttering GitHub main README.md).
 .EXAMPLE

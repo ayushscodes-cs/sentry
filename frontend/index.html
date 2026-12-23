@@ -3,126 +3,111 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GridGuard — Multi-Agent Microgrid Control Room (Sentry Agent Tracing)</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23070b13'/><text x='16' y='23' font-size='20' text-anchor='middle'>⚡</text></svg>" />
-  <link rel="stylesheet" href="/static/styles.css" />
+  <title>GridGuard — Multi-Agent Microgrid Control Room</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2318181B'/><path d='M18 5L9 18h6l-1 9 9-13h-6l1-9z' fill='%23D95D39'/></svg>" />
+  <link rel="stylesheet" href="/static/styles.css?v=2" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="brand-pulse" id="grid-status-dot"></div>
-      <div>
-        <h1>GridGuard <span class="badge-tag">SCADA + SENTRY AGENT TRACING</span></h1>
-        <p class="subtitle">Multi-Agent City Microgrid Control Room · FastMCP · SQLite · Decision &amp; Memory Spans</p>
-      </div>
-    </div>
-
-    <div class="kpi-strip">
-      <div class="kpi">
-        <span class="kpi-label">FREQUENCY</span>
-        <span class="kpi-val" id="kpi-freq">60.00 Hz</span>
-      </div>
-      <div class="kpi">
-        <span class="kpi-label">SUPPLY / DEMAND</span>
-        <span class="kpi-val" id="kpi-mw">130 / 130 MW</span>
-      </div>
-      <div class="kpi">
-        <span class="kpi-label">IMBALANCE</span>
-        <span class="kpi-val" id="kpi-imb">0.0 MW</span>
-      </div>
-      <div class="kpi">
-        <span class="kpi-label">BATTERY SoC</span>
-        <span class="kpi-val" id="kpi-soc">65%</span>
-      </div>
-      <div class="kpi">
-        <span class="kpi-label">OPERATING COST</span>
-        <span class="kpi-val" id="kpi-cost">$6,366/hr</span>
-      </div>
+      <div class="brand-dot" id="grid-status-dot"></div>
+      <h1>GridGuard <span class="badge-tag">Sentry Agent Tracing · MCP</span></h1>
     </div>
 
     <div class="controls-right">
-      <a href="/replay/" target="_blank" class="btn-secondary" style="text-decoration:none;font-size:11.5px;padding:6px 10px;" title="Browse all recorded benchmark runs without needing an API key">📼 Recorded Replay</a>
+      <a href="/replay/" class="nav-link" title="Zero-key playback of recorded OPSD benchmark runs">Replay Archive ↗</a>
       <select id="provider-select" title="Switch live LLM provider" onchange="onProviderChange()">
-        <option value="groq">Groq (gpt-oss-120b)</option>
-        <option value="google">Google (gemini-3.5-flash)</option>
-        <option value="openrouter">OpenRouter (gemma-4-31b)</option>
+        <option value="groq">Groq · gpt-oss-120b</option>
+        <option value="google">Google · gemini-3.5-flash</option>
+        <option value="openrouter">OpenRouter · gemma-4-31b</option>
       </select>
-      <div class="profile-toggle" title="Toggle between Baseline v1.0.0 and Sentry-Optimized v2.0.0">
-        <button id="btn-v1" class="seg-btn active" onclick="setProfile('v1')">v1.0 Baseline</button>
-        <button id="btn-v2" class="seg-btn" onclick="setProfile('v2')">v2.0 Fixed</button>
+      <div class="profile-toggle" title="Switch between v1.0 Baseline and v2.0 Fixed">
+        <button id="btn-v1" class="seg-btn active" onclick="setProfile('v1')">v1.0</button>
+        <button id="btn-v2" class="seg-btn" onclick="setProfile('v2')">v2.0</button>
       </div>
-      <span class="env-pill" id="env-pill">Connecting...</span>
+      <span class="env-pill" id="env-pill">Connecting</span>
     </div>
   </header>
 
+  <section class="kpi-strip" aria-label="Grid Telemetry">
+    <div class="kpi">
+      <span class="kpi-label">Grid Frequency</span>
+      <span class="kpi-val" id="kpi-freq">60.00 Hz</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Supply / Demand</span>
+      <span class="kpi-val" id="kpi-mw">130 / 130 MW</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Net Imbalance</span>
+      <span class="kpi-val" id="kpi-imb">0.0 MW</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Battery SoC</span>
+      <span class="kpi-val" id="kpi-soc">65.0%</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Operating Cost</span>
+      <span class="kpi-val" id="kpi-cost">$6,366/hr</span>
+    </div>
+  </section>
+
   <main class="workspace">
-    <!-- LEFT: Scenario & Crisis Injection Panel -->
+    <!-- LEFT: OPSD Scenarios & Collapsible Fault/Memory Drawer -->
     <aside class="panel left-panel">
       <div class="panel-header">
         <h2>OPSD Scenarios (40)</h2>
         <select id="category-filter" onchange="renderScenarioList()">
-          <option value="all">All Categories</option>
-          <option value="multi_turn_memory">Multi-Turn Memory</option>
-          <option value="ramp_rate_trap">Ramp-Rate Traps</option>
-          <option value="tariff_budget_squeeze">Tariff Surge</option>
-          <option value="battery_cascade">Battery Floor</option>
-          <option value="override_edge_cases">Edge Overrides</option>
+          <option value="all">All</option>
+          <option value="multi_turn_memory">Memory</option>
+          <option value="ramp_rate_trap">Ramp Traps</option>
+          <option value="tariff_budget_squeeze">Tariff</option>
+          <option value="battery_cascade">Battery</option>
+          <option value="override_edge_cases">Overrides</option>
         </select>
       </div>
 
       <div id="scenario-list" class="scenario-list"></div>
 
-      <div class="panel-header sub-header">
-        <h2>Live Crisis Injector</h2>
-      </div>
-      <div class="injector-grid">
-        <button class="inj-btn warn" onclick="injectCrisis('solar_trip')">☀ Solar Trip (-28 MW)</button>
-        <button class="inj-btn warn" onclick="injectCrisis('wind_drop')">💨 Wind Lull (-14 MW)</button>
-        <button class="inj-btn danger" onclick="injectCrisis('tariff_spike')">⚡ Tie-Line $390/MWh</button>
-        <button class="inj-btn danger" onclick="injectCrisis('peaker_offline')">🔧 Peaker Offline</button>
-      </div>
-
-      <div class="panel-header sub-header">
-        <h2>Active Standing Orders</h2>
-        <span class="pill-small" id="constraint-count">0</span>
-      </div>
-      <div id="constraints-list" class="constraints-list">
-        <div class="muted-note">Operator constraints saved via <code>gen_ai.memory.client</code> appear here.</div>
-      </div>
+      <details class="drawer">
+        <summary>
+          <span>Fault Injector &amp; Memory</span>
+          <span class="pill-small" id="constraint-count">0</span>
+        </summary>
+        <div class="drawer-body">
+          <div class="drawer-label"><span>Manual Fault Injection</span></div>
+          <div class="injector-grid">
+            <button class="inj-btn warn" onclick="injectCrisis('solar_trip')">Solar -28 MW</button>
+            <button class="inj-btn warn" onclick="injectCrisis('wind_drop')">Wind -14 MW</button>
+            <button class="inj-btn danger" onclick="injectCrisis('tariff_spike')">Tariff $390</button>
+            <button class="inj-btn danger" onclick="injectCrisis('peaker_offline')">Peaker Trip</button>
+          </div>
+          <div class="drawer-label"><span>Active Standing Orders (gen_ai.memory.client)</span></div>
+          <div id="constraints-list" class="constraints-list">
+            <div class="muted-note">Operator constraints saved in memory appear here.</div>
+          </div>
+        </div>
+      </details>
     </aside>
 
-    <!-- CENTER: Animated SVG City Microgrid Map -->
+    <!-- CENTER: Flat Editorial Microgrid Schematic -->
     <section class="panel center-panel">
       <div class="panel-header">
         <div>
-          <h2 id="map-scenario-title">Live City Microgrid Topology</h2>
+          <h2 id="map-scenario-title">City Microgrid Schematic</h2>
           <span class="meta-line" id="session-meta">Initializing session...</span>
         </div>
         <div class="map-actions">
-          <button class="btn-secondary" onclick="resetCurrentScenario()">↻ Reset Grid</button>
-          <button class="btn-primary" id="btn-run-turn" onclick="runNextScenarioTurn()">▶ Run Turn 1</button>
+          <button class="btn-secondary" onclick="resetCurrentScenario()">Reset</button>
+          <button class="btn-primary" id="btn-run-turn" onclick="runNextScenarioTurn()">Run Turn 1</button>
         </div>
       </div>
 
       <div class="svg-stage">
         <svg id="grid-svg" viewBox="0 0 920 475" preserveAspectRatio="xMidYMid meet">
-          <defs>
-            <linearGradient id="busGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.9" />
-              <stop offset="100%" stop-color="#10b981" stop-opacity="0.9" />
-            </linearGradient>
-            <filter id="glow">
-              <feGaussianBlur stdDeviation="3" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-
-          <!-- Background Tactical Grid -->
-          <rect x="0" y="0" width="920" height="475" fill="#070b13" rx="10" />
-          <g stroke="#132035" stroke-width="1" opacity="0.7">
+          <!-- Background Architectural Grid -->
+          <rect x="0" y="0" width="920" height="475" fill="#FFFFFF" stroke="#E4E2DD" stroke-width="1" rx="6" />
+          <g stroke="#F1EFE9" stroke-width="1">
             <line x1="0" y1="95" x2="920" y2="95" />
             <line x1="0" y1="190" x2="920" y2="190" />
             <line x1="0" y1="285" x2="920" y2="285" />
@@ -133,29 +118,29 @@
           </g>
 
           <!-- Section Titles -->
-          <text x="132" y="26" fill="#64748b" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1.4">GENERATION &amp; IMPORTS</text>
-          <text x="460" y="26" fill="#64748b" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1.4">SUBSTATION BUS &amp; BESS</text>
-          <text x="782" y="26" fill="#64748b" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1.4">CITY LOAD ZONES</text>
+          <text x="134" y="27" fill="#52525B" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle" letter-spacing="1.2">GENERATION &amp; IMPORTS</text>
+          <text x="460" y="27" fill="#52525B" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle" letter-spacing="1.2">138KV BUS &amp; BESS</text>
+          <text x="782" y="27" fill="#52525B" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" text-anchor="middle" letter-spacing="1.2">CITY LOAD ZONES</text>
 
           <!-- Dynamic Conduits Layer -->
           <g id="svg-conduits"></g>
 
-          <!-- Central 138kV Substation Bus Bar -->
-          <rect x="454" y="55" width="12" height="270" rx="6" fill="url(#busGrad)" filter="url(#glow)" id="svg-busbar" />
+          <!-- Central 138kV Substation Bus Bar (Flat Charcoal) -->
+          <rect x="456" y="54" width="8" height="272" rx="3" fill="#18181B" id="svg-busbar" />
 
           <!-- Battery Storage Node (Bottom Center) -->
-          <g transform="translate(365, 345)" id="node-battery">
-            <rect width="190" height="102" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8" id="bess-box" />
-            <text x="14" y="22" fill="#e2e8f0" font-size="12" font-weight="700">🔋 Megapack BESS</text>
-            <text x="176" y="22" fill="#38bdf8" font-size="12" font-weight="700" text-anchor="end" id="bess-soc-txt">65%</text>
-            <rect x="14" y="32" width="162" height="14" rx="4" fill="#1e293b" />
-            <rect x="14" y="32" width="105" height="14" rx="4" fill="#10b981" id="bess-soc-bar" />
-            <line x1="38" y1="30" x2="38" y2="48" stroke="#f59e0b" stroke-width="2" id="bess-floor-line" />
-            <text x="14" y="65" fill="#94a3b8" font-size="10.5" id="bess-dispatch-txt">Dispatch: 0.0 MW (Hold)</text>
-            <text x="14" y="84" fill="#f59e0b" font-size="10.5" id="bess-floor-txt">Safety Floor: 15.0% SoC</text>
+          <g transform="translate(362, 346)" id="node-battery">
+            <rect width="196" height="102" rx="6" fill="#FFFFFF" stroke="#D1CEC7" stroke-width="1.2" id="bess-box" />
+            <text x="12" y="22" fill="#18181B" font-size="11.5" font-weight="700">Megapack BESS</text>
+            <text x="184" y="22" fill="#18181B" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" text-anchor="end" id="bess-soc-txt">65.0%</text>
+            <rect x="12" y="33" width="172" height="10" rx="3" fill="#F2F0EA" />
+            <rect x="12" y="33" width="112" height="10" rx="3" fill="#15803D" id="bess-soc-bar" />
+            <line x1="38" y1="30" x2="38" y2="46" stroke="#B45309" stroke-width="2" id="bess-floor-line" />
+            <text x="12" y="65" fill="#52525B" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10" id="bess-dispatch-txt">Dispatch: 0.0 MW (Hold)</text>
+            <text x="12" y="84" fill="#B45309" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10" font-weight="600" id="bess-floor-txt">Safety Floor: 15% SoC</text>
           </g>
 
-          <!-- Dynamic Nodes Layer (Generators Left + Zones Right) -->
+          <!-- Dynamic Nodes Layer -->
           <g id="svg-generators"></g>
           <g id="svg-zones"></g>
         </svg>
@@ -164,11 +149,11 @@
       <!-- Safety Auditor & Deterministic Assertion Strip -->
       <div class="auditor-bar" id="auditor-bar">
         <div class="auditor-title">
-          <strong>Agent 3 · Safety &amp; Policy Auditor</strong>
+          <span>Safety &amp; Policy Auditor</span>
           <span class="tag-decide">gen_ai.decide</span>
         </div>
         <div class="auditor-badges" id="auditor-badges">
-          <span class="badge neutral">Awaiting first dispatch turn...</span>
+          <span class="badge neutral">Awaiting dispatch turn</span>
         </div>
       </div>
     </section>
@@ -176,34 +161,32 @@
     <!-- RIGHT: Multi-Turn Operator Chat & Live Sentry Span Waterfall -->
     <section class="panel right-panel">
       <div class="panel-header">
-        <h2>Multi-Turn Operator Chat</h2>
+        <h2>Operator Chat</h2>
         <span class="pill-small" id="turn-pill">Turn 0</span>
       </div>
 
       <div id="chat-log" class="chat-log">
-        <div class="chat-msg system">
-          Select a crisis scenario on the left and click <strong>▶ Run Turn 1</strong>, or type a custom multi-turn operator instruction below. Every turn emits full Sentry 3.x Agent, MCP, SQLite, Memory, and Decision spans.
-        </div>
+        <div class="chat-msg system">Select an OPSD scenario on the left and click <strong>Run Turn 1</strong>, or send a custom operator directive below. Every turn emits linked Sentry Agent, MCP, SQLite, Memory, and Decision spans.</div>
       </div>
 
       <form class="chat-input-row" onsubmit="sendCustomMessage(event)">
-        <input id="chat-input" type="text" placeholder="Type operator directive (e.g. Never shed Water Plant, keep SoC >= 25%)..." autocomplete="off" />
-        <button type="submit" class="btn-primary" id="btn-send">Dispatch</button>
+        <input id="chat-input" type="text" placeholder="Operator directive (e.g. Never shed Water Plant, SoC >= 25%)..." autocomplete="off" />
+        <button type="submit" class="btn-primary" id="btn-send">Send</button>
       </form>
 
       <div class="panel-header sub-header trace-header">
         <div>
           <h2>Sentry Trace Waterfall</h2>
-          <span class="trace-ids" id="trace-ids">No trace yet</span>
+          <span class="trace-ids" id="trace-ids">No trace captured yet</span>
         </div>
         <div class="trace-links" id="trace-links"></div>
       </div>
 
       <div class="trace-metrics" id="trace-metrics">
-        <span>LLM Calls: <strong>0</strong></span>
-        <span>MCP Tools: <strong>0</strong></span>
-        <span>Tokens: <strong>0</strong></span>
-        <span>Latency: <strong>0 ms</strong></span>
+        <span>LLM: <strong>0</strong></span>
+        <span>MCP: <strong>0</strong></span>
+        <span>TOK: <strong>0</strong></span>
+        <span>MS: <strong>0</strong></span>
       </div>
 
       <div id="waterfall-list" class="waterfall-list">
@@ -212,6 +195,6 @@
     </section>
   </main>
 
-  <script src="/static/app.js"></script>
+  <script src="/static/app.js?v=2"></script>
 </body>
 </html>

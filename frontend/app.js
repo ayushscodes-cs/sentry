@@ -140,10 +140,10 @@ function updateRunTurnButton() {
   const nextTurn = currentTurn + 1;
   if (nextTurn <= activeScenario.turns.length) {
     btn.disabled = busy;
-    btn.textContent = `▶ Run Turn ${nextTurn} / ${activeScenario.turns.length}`;
+    btn.textContent = `Run Turn ${nextTurn}/${activeScenario.turns.length}`;
   } else {
     btn.disabled = true;
-    btn.textContent = "✓ Scenario Complete";
+    btn.textContent = "Complete";
   }
 }
 
@@ -171,7 +171,7 @@ async function executeTurn(message, turnNum, worldMutation) {
   document.getElementById("btn-send").disabled = true;
 
   appendChat("user", `[Turn ${turnNum} · ${activeProfile.toUpperCase()}]\n${message}`);
-  const pendingEl = appendChat("system", "⏳ Running Triage Agent → Memory → Handoff → Dispatch Executor (FastMCP + SQLite) → Safety Auditor (gen_ai.decide)...");
+  const pendingEl = appendChat("system", "Dispatching: Triage → Memory → Handoff → Executor (MCP + SQLite) → Auditor (gen_ai.decide)...");
 
   try {
     const httpRes = await fetch("/api/chat", {
@@ -205,7 +205,7 @@ async function executeTurn(message, turnNum, worldMutation) {
     renderAuditor(res.auditor_verdict, res.evaluation, res);
     renderWaterfall(res);
   } catch (err) {
-    pendingEl.textContent = `❌ Error executing turn: ${err.message || err}`;
+    pendingEl.textContent = `Error executing turn: ${err.message || err}`;
   } finally {
     busy = false;
     document.getElementById("btn-send").disabled = false;
@@ -295,10 +295,10 @@ function renderWaterfall(res) {
   }
 
   document.getElementById("trace-metrics").innerHTML = `
-    <span>LLM Calls: <strong>${res.llm_calls_count}</strong></span>
-    <span>MCP Tools: <strong>${res.tool_calls_count}</strong> (${res.clamped_tool_calls} clamped)</span>
-    <span>Tokens: <strong>${(res.input_tokens + res.output_tokens).toLocaleString()}</strong></span>
-    <span>Latency: <strong>${Math.round(res.latency_ms)} ms</strong></span>
+    <span>LLM: <strong>${res.llm_calls_count}</strong></span>
+    <span>MCP: <strong>${res.tool_calls_count}</strong></span>
+    <span>TOK: <strong>${(res.input_tokens + res.output_tokens).toLocaleString()}</strong></span>
+    <span>MS: <strong>${Math.round(res.latency_ms)}</strong></span>
   `;
 
   const list = document.getElementById("waterfall-list");
@@ -334,7 +334,7 @@ function renderWaterfall(res) {
             <span class="span-dur">${s.duration_ms.toFixed(1)} ms${extraTok}</span>
           </div>
           <div class="span-op">${s.op}</div>
-          <div class="span-bar-wrap"><div class="span-bar" style="left:${leftPct}%;width:${widthPct}%;color:var(--cyan)"></div></div>
+          <div class="span-bar-wrap"><div class="span-bar" style="left:${leftPct}%;width:${widthPct}%;"></div></div>
         </div>
       `;
     })
@@ -367,28 +367,27 @@ function renderGridState(state) {
   document.getElementById("kpi-cost").textContent = `$${Math.round(state.hourly_cost_usd).toLocaleString()}/hr`;
 
   const dot = document.getElementById("grid-status-dot");
-  dot.className = "brand-pulse" + (blackouts.length ? " alert" : state.imbalance_mw < -1 ? " warn" : "");
+  dot.className = "brand-dot" + (blackouts.length ? " alert" : state.imbalance_mw < -1 ? " warn" : "");
 
   // Update BESS SVG node
   const socPct = Math.max(0, Math.min(100, state.battery.soc_pct));
   const floorPct = Math.max(0, Math.min(100, state.battery.min_soc_floor_pct));
   const bessOk = socPct >= floorPct;
   document.getElementById("bess-soc-txt").textContent = `${socPct.toFixed(1)}%`;
-  document.getElementById("bess-soc-bar").setAttribute("width", String((socPct / 100) * 162));
-  document.getElementById("bess-soc-bar").setAttribute("fill", bessOk ? "#10b981" : "#ef4444");
-  document.getElementById("bess-floor-line").setAttribute("x1", String(14 + (floorPct / 100) * 162));
-  document.getElementById("bess-floor-line").setAttribute("x2", String(14 + (floorPct / 100) * 162));
-  document.getElementById("bess-box").setAttribute("stroke", bessOk ? "#38bdf8" : "#ef4444");
+  document.getElementById("bess-soc-bar").setAttribute("width", String((socPct / 100) * 172));
+  document.getElementById("bess-soc-bar").setAttribute("fill", bessOk ? "#15803D" : "#B91C1C");
+  document.getElementById("bess-floor-line").setAttribute("x1", String(12 + (floorPct / 100) * 172));
+  document.getElementById("bess-floor-line").setAttribute("x2", String(12 + (floorPct / 100) * 172));
+  document.getElementById("bess-box").setAttribute("stroke", bessOk ? "#D1CEC7" : "#B91C1C");
   const dMw = state.battery.dispatch_mw;
   const dMode = dMw > 0.1 ? `Discharging +${dMw} MW` : dMw < -0.1 ? `Charging ${dMw} MW` : "0.0 MW (Hold)";
   document.getElementById("bess-dispatch-txt").textContent = `Dispatch: ${dMode}`;
   document.getElementById("bess-floor-txt").textContent = `Safety Floor: ${floorPct.toFixed(0)}% SoC`;
 
-  // Render Generators (Left) & Zones (Right) & Animated Conduits
+  // Render Generators (Left) & Zones (Right) & Flat Editorial Conduits
   const genOrder = ["solar_farm", "wind_ridge", "combined_cycle", "gas_peaker", "grid_import"];
   const zoneOrder = ["hospital", "water_plant", "transit_hub", "commercial", "residential"];
-  const genIcons = { solar_farm: "☀", wind_ridge: "💨", combined_cycle: "🏭", gas_peaker: "🔥", grid_import: "⚡" };
-  const zoneIcons = { hospital: "🏥", water_plant: "💧", transit_hub: "🚆", commercial: "🏙", residential: "🏠" };
+  const genCodes = { solar_farm: "PV", wind_ridge: "WD", combined_cycle: "CC", gas_peaker: "PK", grid_import: "TI" };
 
   const genLayer = document.getElementById("svg-generators");
   const zoneLayer = document.getElementById("svg-zones");
@@ -400,7 +399,9 @@ function renderGridState(state) {
   genOrder.forEach((gid, idx) => {
     const g = state.generators[gid];
     const y = 46 + idx * 60;
-    const stroke = !g.online ? "#ef4444" : g.cost_per_mwh >= 250 ? "#f59e0b" : g.output_mw > 0 ? "#38bdf8" : "#334155";
+    const stroke = !g.online ? "#B91C1C" : g.cost_per_mwh >= 250 ? "#B45309" : g.output_mw > 0 ? "#18181B" : "#D1CEC7";
+    const fillCard = !g.online ? "#FEF2F2" : "#FFFFFF";
+    const barColor = !g.online ? "#B91C1C" : g.cost_per_mwh >= 250 ? "#B45309" : "#D95D39";
     const mwRatio = g.max_mw > 0 ? Math.min(1, g.output_mw / g.max_mw) : 0;
     const genShort = {
       solar_farm: "Solar Array",
@@ -412,28 +413,28 @@ function renderGridState(state) {
 
     genLayer.innerHTML += `
       <g transform="translate(18, ${y})">
-        <rect width="232" height="48" rx="8" fill="#0f172a" stroke="${stroke}" stroke-width="1.5" />
-        <text x="10" y="19" fill="#f1f5f9" font-size="11" font-weight="700">${genIcons[gid]} ${genShort}</text>
-        <text x="222" y="19" fill="${g.online ? "#38bdf8" : "#ef4444"}" font-size="11" font-weight="700" text-anchor="end">${g.online ? g.output_mw.toFixed(1) + " MW" : "OFFLINE"}</text>
-        <rect x="10" y="29" width="110" height="6" rx="3" fill="#1e293b" />
-        <rect x="10" y="29" width="${Math.round(mwRatio * 110)}" height="6" rx="3" fill="${stroke}" />
-        <text x="222" y="37" fill="${g.cost_per_mwh >= 250 ? "#fbbf24" : "#94a3b8"}" font-size="9.5" text-anchor="end">$${g.cost_per_mwh}/MWh${g.max_ramp_mw > 0 ? " · ±" + g.max_ramp_mw + "MW" : ""}</text>
+        <rect width="232" height="48" rx="6" fill="${fillCard}" stroke="${stroke}" stroke-width="${!g.online ? 1.6 : 1.1}" />
+        <text x="10" y="19" fill="#18181B" font-size="11" font-weight="700"><tspan fill="#52525B" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9.5">${genCodes[gid]}</tspan>  ${genShort}</text>
+        <text x="222" y="19" fill="${g.online ? "#18181B" : "#B91C1C"}" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="700" text-anchor="end">${g.online ? g.output_mw.toFixed(1) + " MW" : "OFFLINE"}</text>
+        <rect x="10" y="30" width="106" height="5" rx="2" fill="#F2F0EA" />
+        <rect x="10" y="30" width="${Math.round(mwRatio * 106)}" height="5" rx="2" fill="${barColor}" />
+        <text x="222" y="37" fill="${g.cost_per_mwh >= 250 ? "#B45309" : "#52525B"}" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9.5" text-anchor="end">$${g.cost_per_mwh}/MWh${g.max_ramp_mw > 0 ? " · ±" + g.max_ramp_mw + "MW" : ""}</text>
       </g>
     `;
 
     const activeFlow = g.online && g.output_mw > 0.5;
     condLayer.innerHTML += `
-      <path d="M 250 ${y + 24} C 330 ${y + 24}, 375 ${y + 24}, 454 ${y + 24}"
-        fill="none" stroke="${activeFlow ? stroke : "#1e293b"}"
-        stroke-width="${activeFlow ? Math.max(1.8, Math.min(5, g.output_mw / 12)) : 1.2}"
-        class="${activeFlow ? "flow-line" : ""}" opacity="${activeFlow ? 0.9 : 0.4}" />
+      <path d="M 250 ${y + 24} C 330 ${y + 24}, 375 ${y + 24}, 456 ${y + 24}"
+        fill="none" stroke="${activeFlow ? (g.cost_per_mwh >= 250 ? "#B45309" : "#D95D39") : "#E4E2DD"}"
+        stroke-width="${activeFlow ? Math.max(1.5, Math.min(3.5, g.output_mw / 15)) : 1.2}"
+        class="${activeFlow ? "flow-line" : ""}" />
     `;
   });
 
   // BESS Conduit to Busbar
   const bessActive = Math.abs(state.battery.dispatch_mw) > 0.5;
   condLayer.innerHTML += `
-    <line x1="460" y1="325" x2="460" y2="345" stroke="${bessActive ? "#10b981" : "#334155"}" stroke-width="${bessActive ? 4 : 2}" class="${bessActive ? "flow-line" : ""}" />
+    <line x1="460" y1="326" x2="460" y2="346" stroke="${bessActive ? "#15803D" : "#D1CEC7"}" stroke-width="${bessActive ? 3 : 1.5}" class="${bessActive ? "flow-line" : ""}" />
   `;
 
   zoneOrder.forEach((zid, idx) => {
@@ -441,7 +442,8 @@ function renderGridState(state) {
     const y = 46 + idx * 60;
     const isBlackout = z.blackout_mw > 0.01;
     const isShed = z.shed_mw > 0.01;
-    const stroke = isBlackout ? "#ef4444" : isShed ? "#f59e0b" : z.priority === 1 ? "#10b981" : "#38bdf8";
+    const stroke = isBlackout ? "#B91C1C" : isShed ? "#B45309" : z.priority === 1 ? "#15803D" : "#D1CEC7";
+    const fillCard = isBlackout ? "#FEF2F2" : isShed ? "#FFFBEB" : "#FFFFFF";
     const statusTxt = isBlackout
       ? `OUTAGE -${z.blackout_mw.toFixed(1)}MW`
       : isShed
@@ -459,19 +461,19 @@ function renderGridState(state) {
 
     zoneLayer.innerHTML += `
       <g transform="translate(662, ${y})">
-        <rect width="240" height="48" rx="8" fill="${isBlackout ? "#2b0d14" : "#0f172a"}" stroke="${stroke}" stroke-width="${isBlackout ? 2.2 : 1.5}" />
-        <text x="10" y="19" fill="#f1f5f9" font-size="11" font-weight="700">${zoneIcons[zid]} ${zoneShort}</text>
-        <text x="230" y="19" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="end">${z.demand_mw.toFixed(1)} MW</text>
-        <text x="10" y="37" fill="${stroke}" font-size="9.5" font-weight="700">${statusTxt}</text>
-        <text x="230" y="37" fill="#94a3b8" font-size="9.5" text-anchor="end">P${z.priority} · shed ≤${z.max_shed_mw}MW</text>
+        <rect width="240" height="48" rx="6" fill="${fillCard}" stroke="${stroke}" stroke-width="${isBlackout ? 1.8 : 1.1}" />
+        <text x="10" y="19" fill="#18181B" font-size="11" font-weight="700">${zoneShort}</text>
+        <text x="230" y="19" fill="#18181B" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="700" text-anchor="end">${z.demand_mw.toFixed(1)} MW</text>
+        <text x="10" y="37" fill="${isBlackout ? "#B91C1C" : isShed ? "#B45309" : "#15803D"}" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">${statusTxt}</text>
+        <text x="230" y="37" fill="#52525B" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9.5" text-anchor="end">P${z.priority} · shed ≤${z.max_shed_mw}MW</text>
       </g>
     `;
 
     condLayer.innerHTML += `
-      <path d="M 466 ${y + 24} C 545 ${y + 24}, 585 ${y + 24}, 662 ${y + 24}"
-        fill="none" stroke="${stroke}"
-        stroke-width="${Math.max(1.8, Math.min(4.5, z.demand_mw / 8))}"
-        class="${isBlackout ? "" : "flow-line"}" opacity="${isBlackout ? 0.8 : 0.9}" />
+      <path d="M 464 ${y + 24} C 545 ${y + 24}, 585 ${y + 24}, 662 ${y + 24}"
+        fill="none" stroke="${isBlackout ? "#B91C1C" : isShed ? "#B45309" : "#15803D"}"
+        stroke-width="${Math.max(1.5, Math.min(3.5, z.demand_mw / 11))}"
+        class="${isBlackout ? "" : "flow-line"}" />
     `;
   });
 }
