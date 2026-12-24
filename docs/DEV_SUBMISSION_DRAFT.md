@@ -32,7 +32,7 @@ tags: devchallenge, sentrychallenge, ai, observability
   - **How to Test (30 seconds):** The starting city grid crisis (`58.76 Hz`, `-49.5 MW`, 2 zones in outage) is intentionally identical for both releases for a fair before/after test. Use the **`V1 BUGGY | V2 FIXED`** toggle in the top bar to pick which agent release runs when you click **`RUN TURN 1/3`** (`gridguard@1.0.0` atomic tools + unguarded reasoning vs `gridguard@2.0.0` composite MCP tools + budget gate), switch providers (`Google · gemini-3.5-flash` or `Groq · openai/gpt-oss-120b`), or expand **`FAULT INJECTOR & MEMORY`** on the bottom-left to inject live faults.
 - **Zero-Key Recorded Benchmark Replay (Instant, No Cold Start):** [https://ayushscodes-cs.github.io/sentry/replay/](https://ayushscodes-cs.github.io/sentry/replay/) *(switch between all 11 recorded live runs in the top dropdown to compare `v1.0.0` FAIL traces against `v2.0.0` PASS traces with no API key)*
 
-![GridGuard Live Editorial Control Room](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/control_room_editorial.png)
+![GridGuard Live Editorial Control Room](https://raw.githubusercontent.com/ayushscodes-cs/sentry/6947ef9/docs/screenshots/control_room_editorial.png)
 
 ---
 
@@ -117,7 +117,7 @@ One unified trace across two OS processes — zero `TaskHandle._run_coro` noise 
 ### 2. Failing `v1.0.0` Reasoning-Starvation Trace (`04cdecf5102b4ad8b0f16c23d104a4fb`)
 `gen_ai.chat` burned `1,528 / 1,647` output tokens on hidden reasoning (`finish_reason="length"`), calling zero actuators and causing a `-42.9 MW` city blackout while returning `HTTP 200 OK`:
 
-![v1.0.0 Reasoning Starvation Trace in Sentry](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_v1_starvation.jpg)
+![v1.0.0 Reasoning Starvation Trace in Sentry](https://raw.githubusercontent.com/ayushscodes-cs/sentry/6947ef9/docs/screenshots/sentry_v1_starvation.jpg)
 
 ### 3. Dashboards → AI Agents Overview (`627` LLM Calls · `866.8K` Tokens · `268` Tool Calls)
 ![Sentry AI Agents Overview Dashboard](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_ai_overview.png)
