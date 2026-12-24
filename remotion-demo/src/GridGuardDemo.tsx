@@ -672,6 +672,138 @@ const SCENE_COMPONENTS = [
   Scene6Results,
 ];
 
+export const GridGuardCover: React.FC = () => {
+  return (
+    <AbsoluteFill
+      style={{
+        backgroundColor: C.canvas,
+        fontFamily: C.sans,
+        color: C.text,
+        padding: "40px 52px",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+      }}
+    >
+      {/* Top editorial header */}
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          borderBottom: `1px solid ${C.border}`,
+          paddingBottom: 14,
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div style={{ width: 12, height: 12, borderRadius: "50%", backgroundColor: C.accent }} />
+          <span style={{ fontSize: 22, fontWeight: 800, letterSpacing: "-0.025em" }}>GridGuard</span>
+          <span
+            style={{
+              fontFamily: C.mono,
+              fontSize: 12,
+              fontWeight: 700,
+              letterSpacing: "0.08em",
+              color: C.muted,
+              backgroundColor: C.subtle,
+              border: `1px solid ${C.border}`,
+              padding: "4px 10px",
+              borderRadius: 4,
+            }}
+          >
+            SENTRY AGENT TRACING · STREAMABLE-HTTP MCP
+          </span>
+        </div>
+        <div
+          style={{
+            fontFamily: C.mono,
+            fontSize: 12,
+            fontWeight: 700,
+            color: C.bad,
+            backgroundColor: C.badBg,
+            border: "1px solid #FECACA",
+            padding: "5px 11px",
+            borderRadius: 4,
+            letterSpacing: "0.06em",
+          }}
+        >
+          HTTP 200 OK · 58.93 HZ BLACKOUT
+        </div>
+      </div>
+
+      {/* Main split */}
+      <div style={{ display: "flex", gap: 36, alignItems: "center", flex: 1, marginTop: 18 }}>
+        <div style={{ flex: "0 0 46%", display: "flex", flexDirection: "column", gap: 18 }}>
+          <h1
+            style={{
+              fontSize: 54,
+              lineHeight: 1.04,
+              fontWeight: 800,
+              letterSpacing: "-0.035em",
+              margin: 0,
+            }}
+          >
+            When an AI Agent Lies With{" "}
+            <span style={{ color: C.accent }}>HTTP 200</span>.
+          </h1>
+          <p style={{ fontSize: 19, color: C.muted, lineHeight: 1.4, margin: 0 }}>
+            Debugging a 3-agent city microgrid &amp; cross-process MCP server with Sentry SDK 3.1.0 on real European grid telemetry.
+          </p>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, marginTop: 4 }}>
+            {[
+              ["92% → 0%", "STARVATION", C.bad],
+              ["-74.6%", "TOKENS", C.accent],
+              ["19 / 19", "V2 PASS", C.ok],
+            ].map(([val, lbl, col]) => (
+              <div
+                key={lbl}
+                style={{
+                  backgroundColor: C.surface,
+                  border: `1px solid ${C.borderStrong}`,
+                  borderRadius: 6,
+                  padding: "10px 12px",
+                }}
+              >
+                <div style={{ fontSize: 24, fontWeight: 800, color: col, letterSpacing: "-0.02em" }}>{val}</div>
+                <div style={{ fontFamily: C.mono, fontSize: 10.5, fontWeight: 700, color: C.muted, marginTop: 2 }}>
+                  {lbl}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div style={{ flex: 1 }}>
+          <EditorialWindow url="gridguard-control-room.onrender.com" badge="LIVE" cropTopPct={13.5} cropBottomPct={7.5}>
+            <Img
+              src={staticFile("render_live_control_room.png")}
+              style={{ width: "100%", height: "100%", objectFit: "fill" }}
+            />
+          </EditorialWindow>
+        </div>
+      </div>
+
+      {/* Bottom strip */}
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          borderTop: `1px solid ${C.border}`,
+          paddingTop: 12,
+          fontFamily: C.mono,
+          fontSize: 12,
+          color: C.muted,
+        }}
+      >
+        <span>3 AGENTS · DUAL GEN_AI.DECIDE · GROQ + GOOGLE GEMINI · OPSD 2019/2020</span>
+        <span style={{ color: C.text, fontWeight: 700 }}>github.com/ayushscodes-cs/sentry</span>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 export const GridGuardDemo: React.FC = () => {
   let cursor = 0;
   return (
