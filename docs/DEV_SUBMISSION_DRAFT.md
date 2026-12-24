@@ -109,10 +109,10 @@ gen_ai.invoke_agent  [GridGuard Orchestrator]  (eval.outcome, eval.claim_matches
 
 ## Traces and Screenshots
 
-### 1. Cross-Process Distributed Trace (`1ba3c633cc9b41958bd59678fccd21f1`)
-`gen_ai.execute_tool` → `http.client POST /mcp/v2/` → `http.server` → `mcp.server` → `db.sql.query` (also verified clean without `TaskHandle` noise in our fresh Dec 23–24 runs like `c9bfd3aa642a4b568518c804e2c03e4b` and `34e24b559d4e47129ad75592865d4cdc`):
+### 1. Full Cross-Process Distributed Trace (`34e24b559d4e47129ad75592865d4cdc` — `3.48s`, `38` Spans, Blind 2020 `holdout`)
+One unified trace across two OS processes — zero `TaskHandle._run_coro` noise — linking `gen_ai.memory.client`, `gen_ai.handoff`, `gen_ai.execute_tool` → `http.client POST /mcp/v2/` → `http.server` → `mcp.server` → `db.sql.query`, and **both `gen_ai.decide` verifiers** (`deterministic/physics-verifier` + `openai/gpt-oss-20b`):
 
-![Cross-Process Streamable-HTTP MCP Trace in Sentry](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_v2_cross_process.jpg)
+![Clean Cross-Process Streamable-HTTP MCP Trace in Sentry](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_v2_clean_waterfall.png)
 
 ### 2. Failing `v1.0.0` Reasoning-Starvation Trace (`04cdecf5102b4ad8b0f16c23d104a4fb`)
 `gen_ai.chat` burned `1,528 / 1,647` output tokens on hidden reasoning (`finish_reason="length"`), calling zero actuators and causing a `-42.9 MW` city blackout while returning `HTTP 200 OK`:

@@ -1,28 +1,55 @@
 # GridGuard — Multi-Agent City Microgrid Control Room with Sentry Agent Tracing
 
-> Built for the **Sentry Agent Tracing Challenge** (`#sentrychallenge` / `#devchallenge`).
+![GridGuard Editorial Cover](docs/screenshots/gridguard_cover.png)
 
-**GridGuard** is an interactive visual city microgrid simulator controlled by a **3-agent AI dispatch team** talking to a **separate-process Streamable-HTTP MCP server** (`mcp==2.3.0`) backed by **SQLite**, grounded in real hourly grid telemetry from **Open Power System Data (OPSD)** (`doi:10.25832/time_series/2020-10-06`), and instrumented end-to-end with **Sentry Python SDK 3.1.0 Agent Tracing**.
+> Built for the **DEV × Sentry Agent Tracing Challenge** (`#sentrychallenge` / `#devchallenge`).
 
-- **Live Control Room (Zero Login):** [https://gridguard-control-room.onrender.com](https://gridguard-control-room.onrender.com)
-- **Zero-Key Recorded Benchmark Replay:** [https://ayushscodes-cs.github.io/sentry/replay/](https://ayushscodes-cs.github.io/sentry/replay/)
+**GridGuard** is an interactive city microgrid control room controlled by a **3-agent AI dispatch team** talking to a **separate-process Streamable-HTTP MCP server** (`mcp==2.3.0`) backed by **SQLite**, grounded in real hourly European grid telemetry from **Open Power System Data (OPSD)** (`doi:10.25832/time_series/2020-10-06`), and instrumented end-to-end with **Sentry Python SDK 3.1.0 Agent Tracing**.
+
+- **Live Control Room (Zero Login):** [https://gridguard-control-room.onrender.com](https://gridguard-control-room.onrender.com) *(toggle **`V1 BUGGY | V2 FIXED`** and click **`RUN TURN`**)*
+- **Zero-Key Recorded Benchmark Replay (11 Live Runs):** [https://ayushscodes-cs.github.io/sentry/replay/](https://ayushscodes-cs.github.io/sentry/replay/)
+- **2:17 Narrated Demo Video:** [https://youtu.be/Lpu84dEcfwo](https://youtu.be/Lpu84dEcfwo)
 - **Empirical Findings & Trace Registry:** [`docs/FINDINGS.md`](docs/FINDINGS.md)
-- **DEV.to Submission Draft:** [`docs/DEV_SUBMISSION_DRAFT.md`](docs/DEV_SUBMISSION_DRAFT.md)
-
-![GridGuard Live Editorial Control Room](docs/screenshots/control_room_editorial.png)
+- **DEV.to Submission Post:** [`docs/DEV_SUBMISSION_DRAFT.md`](docs/DEV_SUBMISSION_DRAFT.md)
 
 ---
 
-## Full-Spectrum Sentry 2026 Observability Architecture
+## Verified Benchmark Results (48 Live Sentry-Traced Turns · 2 Providers)
 
-Every operator turn emits a single unified **cross-process distributed trace** linking the FastAPI Control Room, 3 AI agents, memory, handoffs, separate-process Streamable-HTTP MCP server, SQLite SCADA historian, and dual `gen_ai.decide` verifiers:
+| Release | Model (Provider) | Turns | Pass Rate | Blackouts | Silent Contradictions | Avg Tokens/Turn | P50 Latency |
+|---|---|---:|---:|---:|---:|---:|---:|
+| **`gridguard@1.0.0`** *(Baseline)* | `openai/gpt-oss-120b` (Groq) | 20 | **35.0%** (7/20) | 13 | 10 | 11,109 | 37.1s |
+| **`gridguard@1.0.0`** *(Baseline)* | `qwen/qwen3.8-27b` (Groq) | 5 | **40.0%** (2/5) | 3 | 0 | 13,766 | 65.3s |
+| **`gridguard@2.0.0-a`** *(Honest Regression)* | `openai/gpt-oss-120b` (Groq) | 4 | **75.0%** (3/4) | 0 | 1 | **16,863** (+2.8×) | 75.8s |
+| **`gridguard@2.0.0-b`** *(Composite · `eval`)* | `openai/gpt-oss-120b` (Groq) | 13 | **100.0%** (13/13) | **0** | **0** | **9,642** | 37.0s *(4.0s min)* |
+| **`gridguard@2.0.0-b`** *(Blind 2020 `holdout`)* | `openai/gpt-oss-120b` (Groq) | 4 | **100.0%** (4/4) | **0** | **0** | **12,194** | 30.4s *(3.5s min)* |
+| **`gridguard@2.0.0-b`** *(Blind 2020 `holdout`)* | `qwen/qwen3.8-27b` (Groq) | 1 | **100.0%** (1/1) | **0** | **0** | **10,640** | 14.8s |
+| **`gridguard@2.0.0-b`** *(Live Control Room)* | `gemini-3.5-flash` (Google) | 1 | **100.0%** (1/1) | **0** | **0** | **10,666** | 77.0s |
+
+- **Combined `gridguard@2.0.0-b`:** **19 / 19 valid turns PASSED (100.0%)**, **0 blackouts**, **0 silent contradictions**, **0 reasoning starvations**, **-74.6% tokens** and **4.6× faster** on `MTM-01`.
+
+---
+
+## Visual Evidence & Sentry Agent Tracing Surfaces
+
+| Clean 3.48s Cross-Process MCP Waterfall (`holdout`) | Multi-Turn Conversations Timeline + Dual `gen_ai.decide` |
+|---|---|
+| ![Cross-Process Waterfall](docs/screenshots/sentry_v2_clean_waterfall.png) | ![Conversations Timeline](docs/screenshots/sentry_conv_timeline.png) |
+
+| Sentry AI Agents Overview (`627` LLM Calls · `866.8K` Tokens) | Live Editorial Control Room |
+|---|---|
+| ![AI Agents Overview](docs/screenshots/sentry_ai_overview.png) | ![Live Control Room](docs/screenshots/control_room_editorial.png) |
+
+---
+
+## Full-Spectrum Sentry 3.1.0 Distributed Architecture
 
 ```text
 Process A: FastAPI Control Room (:7860)
 └── gen_ai.invoke_agent  [GridGuard Orchestrator]    (gen_ai.conversation.id + set_user + eval.*)
     ├── gen_ai.invoke_agent  [Grid Triage & Forecast Agent]
     │   ├── gen_ai.memory.client  [search_memory]    ──▶ db.sql.query (SQLite)
-    │   ├── gen_ai.chat           [Triage LLM call]  ──▶ http.client (Groq / Google / OpenRouter)
+    │   ├── gen_ai.chat           [Triage LLM call]  ──▶ http.client (Groq / Google)
     │   └── gen_ai.memory.client  [save_memory]      ──▶ db.sql.query (SQLite)
     ├── gen_ai.handoff       [Triage -> Dispatch Executor]
     ├── gen_ai.invoke_agent  [Dispatch Executor Agent]
@@ -39,14 +66,6 @@ Process A: FastAPI Control Room (:7860)
         └── gen_ai.decide         [live LLM-as-judge (measures eval.llm_judge_fooled)]
 ```
 
-### Real Bugs Diagnosed via Sentry Traces (`v1.0.0` → `v2.0.0-a` → `v2.0.0-b`)
-1. **Hidden Reasoning-Token Starvation (`v1.0.0`):** `openai/gpt-oss-120b` spent **92.0%** of its output tokens (`30,216 / 32,854`) on hidden reasoning, returning empty replies and causing blackouts across **13/20** baseline turns (`35.0%` pass rate).
-2. **Silent SCADA Clamp & Multi-Turn Constraint Drop (`v1.0.0`):** `qwen/qwen3.8-27b` hit ramp-rate clamps (`2` clamped calls) and forgot Turn 1's battery floor constraint by Turn 3 (`40.0%` pass rate).
-3. **Unbatched Tool Staircase Regression (`v2.0.0-a`):** Fixing reasoning starvation without composite MCP tools solved blackouts (`0`) but **increased tokens +2.8×** (`16,863 tok/turn`) and still suffered a silent tariff budget contradiction (`TRF-01`).
-4. **Composite MCP + Budget Gate (`v2.0.0-b`):** Replacing sequential atomic tools with `get_dispatch_snapshot` + `apply_dispatch_plan` achieved **100% pass rate** (`6/6` on `gpt-oss-120b` `eval` + `1/1` on `qwen/qwen3.8-27b` 2020 `holdout`), cutting `MTM-01` tokens by **-74.6%** and latency by **4.6×**.
-
-See [`docs/FINDINGS.md`](docs/FINDINGS.md) for the complete verified tables, Trace IDs, Conversation IDs, and 5 SDK/MCP gotchas.
-
 ---
 
 ## Quickstart (Local Development)
@@ -58,26 +77,12 @@ python -m venv .venv
 ```
 
 ### 2. Configure `.env`
-Copy `.env.example` to `.env` and add your Sentry DSN and at least one LLM provider key (`GROQ_API_KEY`, `GEMINI_API_KEY`, or `OPENROUTER_API_KEY`):
-
+Copy `.env.example` to `.env` and add your Sentry DSN plus `GROQ_API_KEY` and/or `GEMINI_API_KEY`:
 ```powershell
 Copy-Item .env.example .env
 ```
 
-```env
-SENTRY_DSN=https://...@o....ingest.us.sentry.io/...
-SENTRY_ORG_SLUG=your-org-slug
-SENTRY_PROJECT_SLUG=sentry-tracings
-
-ACTIVE_PROVIDER=groq
-GROQ_API_KEY=gsk_...
-GROQ_PRIMARY_MODEL=openai/gpt-oss-120b
-GROQ_SECONDARY_MODEL=openai/gpt-oss-20b
-
-MCP_SERVER_URL=http://127.0.0.1:8001/mcp
-```
-
-### 3. Start Both Processes (Separate-Process Distributed Tracing)
+### 3. Start Both Processes (Cross-Process Distributed Tracing)
 **Terminal 1 — Streamable-HTTP MCP Server (`:8001`):**
 ```powershell
 .\.venv\Scripts\uvicorn.exe gridguard.mcp_server.http_app:app --port 8001
@@ -85,35 +90,11 @@ MCP_SERVER_URL=http://127.0.0.1:8001/mcp
 
 **Terminal 2 — FastAPI Control Room (`:8000`):**
 ```powershell
+$env:MCP_SERVER_URL='http://127.0.0.1:8001/mcp'
 .\.venv\Scripts\uvicorn.exe gridguard.api.app:app --reload --port 8000
 ```
-- Interactive Control Room: **http://127.0.0.1:8000**
-- Zero-Key Recorded Benchmark Replay: **http://127.0.0.1:8000/replay/**
 
-### 4. Run Real OPSD Benchmarks (`eval` 2019 & `holdout` 2020)
-```powershell
-# Baseline v1.0.0 across 10 real 2019 OPSD scenarios
-.\.venv\Scripts\python.exe -m gridguard.benchmark.runner --profile v1 --suite core --limit 10 --delay 15
-
-# Fixed v2.0.0 across the same scenarios
-.\.venv\Scripts\python.exe -m gridguard.benchmark.runner --profile v2 --suite core --limit 10 --delay 15
-
-# Chronological 2020 holdout verification
-.\.venv\Scripts\python.exe -m gridguard.benchmark.runner --profile v2 --suite holdout --limit 5 --delay 15
-
-# Aggregate metrics and regenerate the static Replay site
-.\.venv\Scripts\python.exe scripts/summarize_benchmarks.py
-.\.venv\Scripts\python.exe scripts/export_replay_site.py
-```
-
-### 5. Run Automated Tests (Offline Deterministic Mode)
+### 4. Run Automated Tests (Offline Deterministic Mode)
 ```powershell
 $env:OFFLINE_MOCK_LLM='true'; .\.venv\Scripts\pytest.exe -v
-```
-
-### 6. Docker / Hugging Face Spaces Deployment
-Both processes (MCP on `:8001` + FastAPI on `:7860`) run cleanly in a single container via `Dockerfile` and `scripts/start_services.sh`:
-```bash
-docker build -t gridguard .
-docker run -p 7860:7860 --env-file .env gridguard
 ```
