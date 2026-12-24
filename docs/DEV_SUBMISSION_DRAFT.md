@@ -26,7 +26,7 @@ tags: devchallenge, sentrychallenge, ai, observability
 ## Demo
 
 <!-- INSERT YOUTUBE DEMO VIDEO (2:15-2:30 Remotion walkthrough) -->
-`{% youtube Lpu84dEcfwo %}`
+{% youtube Lpu84dEcfwo %}
 
 - **Live Control Room (Zero Login):** [https://gridguard-control-room.onrender.com](https://gridguard-control-room.onrender.com) *(Free Render Docker instance — may take ~30s on first cold start; for instant zero-wait inspection, use the Replay Archive below)*
   - **How to Test (30 seconds):** The starting city grid crisis (`58.76 Hz`, `-49.5 MW`, 2 zones in outage) is intentionally identical for both releases for a fair before/after test. Use the **`V1 BUGGY | V2 FIXED`** toggle in the top bar to pick which agent release runs when you click **`RUN TURN 1/3`** (`gridguard@1.0.0` atomic tools + unguarded reasoning vs `gridguard@2.0.0` composite MCP tools + budget gate), switch providers (`Google · gemini-3.5-flash` or `Groq · openai/gpt-oss-120b`), or expand **`FAULT INJECTOR & MEMORY`** on the bottom-left to inject live faults.
@@ -38,7 +38,7 @@ tags: devchallenge, sentrychallenge, ai, observability
 
 ## Code
 
-`{% embed https://github.com/ayushscodes-cs/sentry %}`
+{% embed https://github.com/ayushscodes-cs/sentry %}
 
 ---
 
