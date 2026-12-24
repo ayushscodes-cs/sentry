@@ -119,17 +119,24 @@ gen_ai.invoke_agent  [GridGuard Orchestrator]  (eval.outcome, eval.claim_matches
 
 ![v1.0.0 Reasoning Starvation Trace in Sentry](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_v1_starvation.jpg)
 
-<!-- DROP IN YOUR FINAL 4 SENTRY UI SCREENSHOTS BELOW BEFORE PUBLISHING -->
-### 3. Dashboards → AI Agents (`Overview`, `Models`, `Tools`)
-<!-- Upload: sentry_ai_dashboard_overview.png (v1.0.0 vs v2.0.0) -->
-<!-- Upload: sentry_ai_dashboard_models.png (Groq + Google Gemini token breakdown) -->
-<!-- Upload: sentry_ai_dashboard_tools.png (atomic v1 vs composite v2 MCP tools) -->
+### 3. Dashboards → AI Agents Overview (`627` LLM Calls · `866.8K` Tokens · `268` Tool Calls)
+![Sentry AI Agents Overview Dashboard](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_ai_overview.png)
 
-### 4. Explore → Agents → Conversations + Native `gen_ai.decide` Cards
-<!-- Upload: sentry_conversations_decide.png (conv_v2_mtm-02_054942 or conv_8e1938039a5d) -->
+### 4. Multi-Provider Model Token Breakdown (Groq Open-Weight + Google Gemini)
+![Sentry Models Token Breakdown](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_ai_models.png)
 
-### 5. Sentry Alert Monitor (`eval.claim_matches:false` / `gridguard.reasoning_starvation:true`)
-<!-- Upload: sentry_alert_rule.png -->
+### 5. MCP Tool Call Breakdown (v1 Atomic vs. v2 Composite Tools)
+![Sentry MCP Tool Call Breakdown](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_ai_tools.png)
+
+### 6. Explore → Agents → Conversations (`conv_v2_mtm-02_054942`: 3-Turn Transcript + Timeline + Dual `gen_ai.decide`)
+Notice the AI-generated title (*"Grid Incident Load Balancing Standing Orders"*), all **3 turns stitched across 3 separate traces**, and the full Timeline showing `gen_ai.memory.client`, `gen_ai.handoff`, composite MCP tools, and both `gen_ai.decide` verifiers (`deterministic/physics-verifier` + `openai/gpt-oss-20b`):
+
+![Sentry Conversations Multi-Turn Transcript](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_conv_transcript.png)
+
+![Sentry Conversations Full Timeline with Handoffs, Memory, and Dual gen_ai.decide](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_conv_timeline.png)
+
+### 7. Sentry Alert Rule (`GridGuard Agent & MCP Error Alert`)
+![Sentry Alert Rule for GridGuard](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_alert_rule.png)
 
 ---
 
