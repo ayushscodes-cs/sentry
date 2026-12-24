@@ -11,6 +11,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import voMeta from "./voMeta.json";
 
 const FPS = 30;
 
@@ -19,6 +20,7 @@ const C = {
   surface: "#FFFFFF",
   subtle: "#F2F0EA",
   border: "#E4E2DD",
+  borderStrong: "#D1CEC7",
   text: "#18181B",
   muted: "#52525B",
   accent: "#D95D39",
@@ -29,73 +31,197 @@ const C = {
   warn: "#B45309",
   warnBg: "#FFFBEB",
   mono: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
-  sans: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+  sans: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, sans-serif",
 };
 
-export const SCENES = [
-  {
-    id: "ch01_hook",
-    label: "01 · THE SILENT BLACKOUT",
-    audio: "ch01_hook.mp3",
-    durationInFrames: Math.ceil(21.2 * FPS),
-    caption:
-      "HTTP 200 OK hid a 58.9 Hz blackout — Sentry Agent Tracing exposed every silent failure inside GridGuard.",
-  },
-  {
-    id: "ch02_arch",
-    label: "02 · CROSS-PROCESS DISTRIBUTED TRACE",
-    audio: "ch02_arch.mp3",
-    durationInFrames: Math.ceil(24.3 * FPS),
-    caption:
-      "3 agents + separate-process Streamable-HTTP MCP + SQLite + dual gen_ai.decide in one unified Sentry trace.",
-  },
-  {
-    id: "ch03_v1_bug",
-    label: "03 · BUG 1: HIDDEN REASONING STARVATION",
-    audio: "ch03_v1_bug.mp3",
-    durationInFrames: Math.ceil(24.0 * FPS),
-    caption:
-      "v1.0.0 spent 92% of output tokens on hidden reasoning, returning empty HTTP 200 replies across 13 blackouts.",
-  },
-  {
-    id: "ch04_regression",
-    label: "04 · HONEST REGRESSION & COMPOSITE MCP FIX",
-    audio: "ch04_regression.mp3",
-    durationInFrames: Math.ceil(23.8 * FPS),
-    caption:
-      "v2.0.0-a fixed blackouts but caused a +2.8x token regression — v2.0.0-b solved both with composite MCP tools.",
-  },
-  {
-    id: "ch05_live_demo",
-    label: "05 · LIVE CONTROL ROOM & ZERO-KEY REPLAY",
-    audio: "ch05_live_demo.mp3",
-    durationInFrames: Math.ceil(22.6 * FPS),
-    caption:
-      "Live dispatch on Render (Groq + Google Gemini) paired with instant zero-key Benchmark Replay on GitHub Pages.",
-  },
-  {
-    id: "ch06_results",
-    label: "06 · VERIFIED IMPACT",
-    audio: "ch06_results.mp3",
-    durationInFrames: Math.ceil(19.5 * FPS),
-    caption:
-      "74.6% fewer tokens, 4.6x faster dispatch, zero blackouts, and zero silent contradictions across 2019 & 2020 OPSD data.",
-  },
-];
+interface CaptionCue {
+  start_sec: number;
+  end_sec: number;
+  text: string;
+}
+
+interface ChapterMeta {
+  id: string;
+  title: string;
+  file: string;
+  duration_sec: number;
+  cues: CaptionCue[];
+}
+
+export const SCENES = (voMeta.chapters as ChapterMeta[]).map((ch) => ({
+  ...ch,
+  durationInFrames: Math.ceil((ch.duration_sec + 0.5) * FPS),
+}));
 
 export const TOTAL_DURATION_FRAMES = SCENES.reduce(
   (sum, s) => sum + s.durationInFrames,
   0
 );
 
+/**
+ * Apple-inspired editorial browser window frame that cleanly crops out
+ * OS taskbars and raw Chrome tab bars from full-screen captures.
+ */
+const EditorialWindow: React.FC<{
+  url: string;
+  badge?: string;
+  badgeColor?: string;
+  cropTopPct?: number;
+  cropBottomPct?: number;
+  darkChrome?: boolean;
+  children: React.ReactNode;
+}> = ({
+  url,
+  badge,
+  badgeColor = C.ok,
+  cropTopPct = 13.5,
+  cropBottomPct = 7.5,
+  darkChrome = false,
+  children,
+}) => {
+  const barBg = darkChrome ? "#1C1B22" : "#FAF9F6";
+  const barBorder = darkChrome ? "#2E2C38" : C.border;
+  const pillBg = darkChrome ? "#262430" : C.surface;
+  const pillTxt = darkChrome ? "#D4D4D8" : C.muted;
+
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        width: "100%",
+        backgroundColor: darkChrome ? "#14131A" : C.surface,
+        border: `1px solid ${darkChrome ? "#2E2C38" : C.borderStrong}`,
+        borderRadius: 12,
+        overflow: "hidden",
+      }}
+    >
+      {/* Apple macOS-style minimal title bar */}
+      <div
+        style={{
+          height: 36,
+          backgroundColor: barBg,
+          borderBottom: `1px solid ${barBorder}`,
+          padding: "0 14px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexShrink: 0,
+        }}
+      >
+        <div style={{ display: "flex", gap: 7, alignItems: "center" }}>
+          <div style={{ width: 10, height: 10, borderRadius: "50%", backgroundColor: "#FF5F56" }} />
+          <div style={{ width: 10, height: 10, borderRadius: "50%", backgroundColor: "#FFBD2E" }} />
+          <div style={{ width: 10, height: 10, borderRadius: "50%", backgroundColor: "#27C93F" }} />
+        </div>
+
+        <div
+          style={{
+            fontFamily: C.mono,
+            fontSize: 12,
+            color: pillTxt,
+            backgroundColor: pillBg,
+            border: `1px solid ${barBorder}`,
+            borderRadius: 6,
+            padding: "2px 14px",
+            maxWidth: "70%",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {url}
+        </div>
+
+        <div
+          style={{
+            fontFamily: C.mono,
+            fontSize: 11,
+            fontWeight: 700,
+            color: badge ? badgeColor : "transparent",
+            letterSpacing: "0.06em",
+            minWidth: 52,
+            textAlign: "right",
+          }}
+        >
+          {badge || "LIVE"}
+        </div>
+      </div>
+
+      {/* Exact 16:8.3 viewport cropping ONLY top Chrome tabs + bottom Windows taskbar, keeping 100% width unclipped */}
+      <div
+        style={{
+          position: "relative",
+          width: "100%",
+          aspectRatio: "16 / 8.3",
+          overflow: "hidden",
+          backgroundColor: darkChrome ? "#14131A" : C.canvas,
+        }}
+      >
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            top: `-${cropTopPct}%`,
+            bottom: `-${cropBottomPct}%`,
+          }}
+        >
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const SyncedCaptionBar: React.FC<{ cues: CaptionCue[] }> = ({ cues }) => {
+  const frame = useCurrentFrame();
+  const sec = frame / FPS;
+  const active =
+    cues.find((c) => sec >= c.start_sec - 0.1 && sec <= c.end_sec + 0.35) ||
+    cues[cues.length - 1];
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 72,
+        right: 72,
+        bottom: 24,
+        display: "flex",
+        justifyContent: "center",
+        pointerEvents: "none",
+      }}
+    >
+      <div
+        style={{
+          backgroundColor: "rgba(24, 24, 27, 0.94)",
+          color: "#FFFFFF",
+          border: "1px solid rgba(255,255,255,0.12)",
+          borderRadius: 8,
+          padding: "13px 26px",
+          fontSize: 24,
+          fontWeight: 600,
+          letterSpacing: "-0.01em",
+          lineHeight: 1.3,
+          textAlign: "center",
+          maxWidth: 1520,
+        }}
+      >
+        {active ? active.text : ""}
+      </div>
+    </div>
+  );
+};
+
 const ChromeFrame: React.FC<{
   chapterLabel: string;
-  caption: string;
+  cues: CaptionCue[];
   sceneIndex: number;
   children: React.ReactNode;
-}> = ({ chapterLabel, caption, sceneIndex, children }) => {
+}> = ({ chapterLabel, cues, sceneIndex, children }) => {
   const frame = useCurrentFrame();
-  const fade = interpolate(frame, [0, 12], [0, 1], { extrapolateRight: "clamp" });
+  const fade = interpolate(frame, [0, 10], [0, 1], { extrapolateRight: "clamp" });
 
   return (
     <AbsoluteFill
@@ -103,7 +229,7 @@ const ChromeFrame: React.FC<{
         backgroundColor: C.canvas,
         fontFamily: C.sans,
         color: C.text,
-        padding: "44px 64px 104px",
+        padding: "36px 56px 98px",
         display: "flex",
         flexDirection: "column",
         opacity: fade,
@@ -116,47 +242,32 @@ const ChromeFrame: React.FC<{
           justifyContent: "space-between",
           alignItems: "center",
           borderBottom: `1px solid ${C.border}`,
-          paddingBottom: 14,
-          marginBottom: 24,
+          paddingBottom: 12,
+          marginBottom: 20,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div
-            style={{
-              width: 12,
-              height: 12,
-              borderRadius: "50%",
-              backgroundColor: C.accent,
-            }}
-          />
-          <span
-            style={{
-              fontSize: 22,
-              fontWeight: 700,
-              letterSpacing: "-0.025em",
-            }}
-          >
-            GridGuard
-          </span>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div style={{ width: 11, height: 11, borderRadius: "50%", backgroundColor: C.accent }} />
+          <span style={{ fontSize: 21, fontWeight: 700, letterSpacing: "-0.025em" }}>GridGuard</span>
           <span
             style={{
               fontFamily: C.mono,
-              fontSize: 14,
+              fontSize: 13,
               letterSpacing: "0.08em",
               color: C.muted,
               backgroundColor: C.subtle,
               border: `1px solid ${C.border}`,
-              padding: "4px 10px",
+              padding: "3px 10px",
               borderRadius: 4,
             }}
           >
-            SENTRY AGENT TRACING CHALLENGE
+            SENTRY AGENT TRACING · MCP 2.3
           </span>
         </div>
         <div
           style={{
             fontFamily: C.mono,
-            fontSize: 15,
+            fontSize: 14,
             fontWeight: 700,
             letterSpacing: "0.08em",
             color: C.accent,
@@ -169,38 +280,8 @@ const ChromeFrame: React.FC<{
       {/* Scene body */}
       <div style={{ flex: 1, display: "flex", minHeight: 0 }}>{children}</div>
 
-      {/* Bottom editorial caption bar */}
-      <div
-        style={{
-          position: "absolute",
-          left: 64,
-          right: 64,
-          bottom: 28,
-          backgroundColor: C.text,
-          color: "#FFFFFF",
-          borderRadius: 6,
-          padding: "14px 22px",
-          fontSize: 21,
-          fontWeight: 500,
-          lineHeight: 1.35,
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-        }}
-      >
-        <span>{caption}</span>
-        <span
-          style={{
-            fontFamily: C.mono,
-            fontSize: 13,
-            color: "#D4D4D8",
-            marginLeft: 20,
-            whiteSpace: "nowrap",
-          }}
-        >
-          sentry-sdk 3.1.0 · mcp 2.3.0
-        </span>
-      </div>
+      {/* Live phrase-synced captions */}
+      <SyncedCaptionBar cues={cues} />
     </AbsoluteFill>
   );
 };
@@ -211,42 +292,34 @@ const Scene1Hook: React.FC = () => {
   const pop = spring({ frame, fps, config: { damping: 18 } });
 
   return (
-    <div style={{ display: "flex", gap: 36, width: "100%", alignItems: "center" }}>
-      <div style={{ flex: "0 0 43%", display: "flex", flexDirection: "column", gap: 22 }}>
+    <div style={{ display: "flex", gap: 32, width: "100%", alignItems: "center" }}>
+      <div style={{ flex: "0 0 40%", display: "flex", flexDirection: "column", justifyContent: "center", gap: 20 }}>
         <div
           style={{
             fontFamily: C.mono,
-            fontSize: 14,
+            fontSize: 13.5,
             fontWeight: 700,
             letterSpacing: "0.08em",
             color: C.bad,
             backgroundColor: C.badBg,
             border: "1px solid #FECACA",
             padding: "6px 12px",
-            borderRadius: 4,
+            borderRadius: 5,
             alignSelf: "flex-start",
           }}
         >
           HTTP 200 OK · 58.93 HZ BLACKOUT
         </div>
-        <h1
-          style={{
-            fontSize: 54,
-            lineHeight: 1.08,
-            fontWeight: 800,
-            letterSpacing: "-0.03em",
-            margin: 0,
-          }}
-        >
+        <h1 style={{ fontSize: 52, lineHeight: 1.08, fontWeight: 800, letterSpacing: "-0.03em", margin: 0 }}>
           When an AI Agent Lies With HTTP 200.
         </h1>
-        <p style={{ fontSize: 22, color: C.muted, lineHeight: 1.45, margin: 0 }}>
+        <p style={{ fontSize: 20, color: C.muted, lineHeight: 1.45, margin: 0 }}>
           A 3-agent microgrid dispatch team grounded in real ENTSO-E / OPSD European hourly grid telemetry — debugged end-to-end with Sentry Agent Tracing.
         </p>
-        <div style={{ display: "flex", gap: 14, marginTop: 6 }}>
+        <div style={{ display: "flex", gap: 12, marginTop: 4 }}>
           {[
-            ["40", "REAL OPSD SCENARIOS"],
-            ["3", "AI AGENTS + MCP"],
+            ["40", "OPSD SCENARIOS"],
+            ["48", "LIVE TRACES"],
             ["2", "LLM PROVIDERS"],
           ].map(([num, lbl]) => (
             <div
@@ -255,31 +328,24 @@ const Scene1Hook: React.FC = () => {
                 backgroundColor: C.surface,
                 border: `1px solid ${C.border}`,
                 borderRadius: 6,
-                padding: "12px 16px",
+                padding: "11px 14px",
                 flex: 1,
               }}
             >
-              <div style={{ fontSize: 30, fontWeight: 800, color: C.text }}>{num}</div>
-              <div style={{ fontFamily: C.mono, fontSize: 11, color: C.muted, marginTop: 2 }}>{lbl}</div>
+              <div style={{ fontSize: 28, fontWeight: 800, color: C.text }}>{num}</div>
+              <div style={{ fontFamily: C.mono, fontSize: 10.5, color: C.muted, marginTop: 2 }}>{lbl}</div>
             </div>
           ))}
         </div>
       </div>
 
-      <div
-        style={{
-          flex: 1,
-          backgroundColor: C.surface,
-          border: `1px solid ${C.border}`,
-          borderRadius: 8,
-          overflow: "hidden",
-          transform: `scale(${interpolate(pop, [0, 1], [0.96, 1])})`,
-        }}
-      >
-        <Img
-          src={staticFile("render_live_control_room.png")}
-          style={{ width: "100%", height: "auto", display: "block" }}
-        />
+      <div style={{ flex: 1, transform: `scale(${interpolate(pop, [0, 1], [0.97, 1])})` }}>
+        <EditorialWindow url="gridguard-control-room.onrender.com" badge="LIVE" cropTopPct={13.5} cropBottomPct={7.5}>
+          <Img
+            src={staticFile("render_live_control_room.png")}
+            style={{ width: "100%", height: "100%", objectFit: "fill" }}
+          />
+        </EditorialWindow>
       </div>
     </div>
   );
@@ -297,13 +363,13 @@ const Scene2Arch: React.FC = () => {
   ];
 
   return (
-    <div style={{ display: "flex", gap: 32, width: "100%", alignItems: "stretch" }}>
-      <div style={{ flex: "0 0 42%", display: "flex", flexDirection: "column", gap: 12, justifyContent: "center" }}>
-        <div style={{ fontFamily: C.mono, fontSize: 13, color: C.muted, fontWeight: 700, letterSpacing: "0.08em" }}>
+    <div style={{ display: "flex", gap: 28, width: "100%", alignItems: "center" }}>
+      <div style={{ flex: "0 0 40%", display: "flex", flexDirection: "column", gap: 11, justifyContent: "center" }}>
+        <div style={{ fontFamily: C.mono, fontSize: 12.5, color: C.muted, fontWeight: 700, letterSpacing: "0.08em" }}>
           UNIFIED CROSS-PROCESS SPAN HIERARCHY
         </div>
         {steps.map(([op, desc], i) => {
-          const opOpacity = interpolate(frame, [i * 10, i * 10 + 14], [0.15, 1], {
+          const opOpacity = interpolate(frame, [i * 10, i * 10 + 14], [0.2, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           });
@@ -315,43 +381,31 @@ const Scene2Arch: React.FC = () => {
                 backgroundColor: C.surface,
                 border: `1px solid ${C.border}`,
                 borderLeft: `4px solid ${i === 3 || i === 4 ? C.accent : i === 5 ? C.ok : C.text}`,
-                borderRadius: 5,
-                padding: "11px 14px",
+                borderRadius: 6,
+                padding: "10px 14px",
               }}
             >
-              <div style={{ fontFamily: C.mono, fontSize: 15, fontWeight: 700, color: C.text }}>{op}</div>
-              <div style={{ fontSize: 15, color: C.muted, marginTop: 2 }}>{desc}</div>
+              <div style={{ fontFamily: C.mono, fontSize: 14.5, fontWeight: 700, color: C.text }}>{op}</div>
+              <div style={{ fontSize: 14.5, color: C.muted, marginTop: 2 }}>{desc}</div>
             </div>
           );
         })}
       </div>
 
-      <div
-        style={{
-          flex: 1,
-          backgroundColor: C.surface,
-          border: `1px solid ${C.border}`,
-          borderRadius: 8,
-          overflow: "hidden",
-          display: "flex",
-          flexDirection: "column",
-        }}
-      >
-        <div
-          style={{
-            padding: "10px 16px",
-            borderBottom: `1px solid ${C.border}`,
-            fontFamily: C.mono,
-            fontSize: 13,
-            color: C.muted,
-          }}
+      <div style={{ flex: 1 }}>
+        <EditorialWindow
+          url="ayush-h1.sentry.io/explore/traces/trace/1ba3c633cc9b/"
+          badge="V2.0.0"
+          badgeColor="#34D399"
+          darkChrome
+          cropTopPct={13.5}
+          cropBottomPct={7.5}
         >
-          REAL SENTRY TRACE · 1ba3c633cc9b41958bd59678fccd21f1 · CROSS-PROCESS MCP WATERFALL
-        </div>
-        <Img
-          src={staticFile("sentry_v2_cross_process.jpg")}
-          style={{ width: "100%", height: "100%", objectFit: "cover" }}
-        />
+          <Img
+            src={staticFile("sentry_v2_cross_process.jpg")}
+            style={{ width: "100%", height: "100%", objectFit: "fill" }}
+          />
+        </EditorialWindow>
       </div>
     </div>
   );
@@ -359,48 +413,35 @@ const Scene2Arch: React.FC = () => {
 
 const Scene3V1Bug: React.FC = () => {
   return (
-    <div style={{ display: "flex", gap: 32, width: "100%", alignItems: "stretch" }}>
-      <div
-        style={{
-          flex: "0 0 60%",
-          backgroundColor: C.surface,
-          border: `1px solid ${C.border}`,
-          borderRadius: 8,
-          overflow: "hidden",
-          display: "flex",
-          flexDirection: "column",
-        }}
-      >
-        <div
-          style={{
-            padding: "10px 16px",
-            borderBottom: `1px solid ${C.border}`,
-            fontFamily: C.mono,
-            fontSize: 13,
-            color: C.bad,
-            fontWeight: 700,
-          }}
+    <div style={{ display: "flex", gap: 28, width: "100%", alignItems: "center" }}>
+      <div style={{ flex: "0 0 60%" }}>
+        <EditorialWindow
+          url="ayush-h1.sentry.io/explore/traces/trace/04cdecf5102b/"
+          badge="V1 FAIL"
+          badgeColor="#F87171"
+          darkChrome
+          cropTopPct={13.5}
+          cropBottomPct={7.5}
         >
-          V1.0.0 BASELINE FAIL · TRACE 04cdecf5102b4ad8b0f16c23d104a4fb
-        </div>
-        <Img
-          src={staticFile("sentry_v1_starvation.jpg")}
-          style={{ width: "100%", height: "100%", objectFit: "cover" }}
-        />
+          <Img
+            src={staticFile("sentry_v1_starvation.jpg")}
+            style={{ width: "100%", height: "100%", objectFit: "fill" }}
+          />
+        </EditorialWindow>
       </div>
 
       <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 16, justifyContent: "center" }}>
         <div style={{ fontFamily: C.mono, fontSize: 13, fontWeight: 700, color: C.bad, letterSpacing: "0.08em" }}>
           WHAT SENTRY AI SPANS EXPOSED
         </div>
-        <div style={{ fontSize: 34, fontWeight: 800, letterSpacing: "-0.025em", lineHeight: 1.15 }}>
+        <div style={{ fontSize: 34, fontWeight: 800, letterSpacing: "-0.025em", lineHeight: 1.14 }}>
           92.0% of Output Tokens Burned in Hidden Reasoning
         </div>
         <div
           style={{
             backgroundColor: C.surface,
             border: `1px solid ${C.border}`,
-            borderRadius: 6,
+            borderRadius: 8,
             padding: 18,
             display: "flex",
             flexDirection: "column",
@@ -411,9 +452,9 @@ const Scene3V1Bug: React.FC = () => {
             ["v1.0.0 Pass Rate (gpt-oss-120b)", "35.0% (7 / 20 turns)", C.bad],
             ["Blackout Turns", "13 blackouts", C.bad],
             ["Reasoning Starvation Turns", "15 / 20 turns", C.warn],
-            ["Hidden Reasoning Tokens (10-ep)", "30,216 / 32,854 (92.0%)", C.bad],
+            ["Hidden Reasoning Output", "30,216 / 32,854 (92.0%)", C.bad],
           ].map(([k, v, col]) => (
-            <div key={k} style={{ display: "flex", justifyContent: "space-between", fontSize: 17 }}>
+            <div key={k} style={{ display: "flex", justifyContent: "space-between", fontSize: 16.5 }}>
               <span style={{ color: C.muted }}>{k}</span>
               <span style={{ fontFamily: C.mono, fontWeight: 700, color: col }}>{v}</span>
             </div>
@@ -428,27 +469,25 @@ const Scene4Regression: React.FC = () => {
   const rows = [
     ["v1.0.0 Baseline", "35.0%", "13", "11,109", "Reasoning starvation + silent blackouts"],
     ["v2.0.0-a (First Fix)", "75.0%", "0", "16,863 (+2.8x)", "HONEST REGRESSION: atomic tool staircase + budget fail"],
-    ["v2.0.0-b (Composite MCP)", "100%", "0", "8,925 (-47%)", "Composite MCP tools + budget gate + reasoning cap"],
+    ["v2.0.0-b (Composite MCP)", "100%", "0", "9,642 (-43%)", "Composite MCP tools + budget gate + reasoning cap"],
   ];
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 22, width: "100%", justifyContent: "center" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
-        <div>
-          <div style={{ fontFamily: C.mono, fontSize: 13, fontWeight: 700, color: C.warn, letterSpacing: "0.08em" }}>
-            HONEST ENGINEERING ITERATION
-          </div>
-          <h2 style={{ fontSize: 38, fontWeight: 800, letterSpacing: "-0.025em", margin: "4px 0 0" }}>
-            What Our First Fix Made Worse — And How Traces Fixed It
-          </h2>
+    <div style={{ display: "flex", flexDirection: "column", gap: 20, width: "100%", justifyContent: "center" }}>
+      <div>
+        <div style={{ fontFamily: C.mono, fontSize: 13, fontWeight: 700, color: C.warn, letterSpacing: "0.08em" }}>
+          HONEST ENGINEERING ITERATION
         </div>
+        <h2 style={{ fontSize: 38, fontWeight: 800, letterSpacing: "-0.025em", margin: "4px 0 0" }}>
+          What Our First Fix Made Worse — And How Traces Fixed It
+        </h2>
       </div>
 
       <div
         style={{
           backgroundColor: C.surface,
           border: `1px solid ${C.border}`,
-          borderRadius: 8,
+          borderRadius: 10,
           overflow: "hidden",
         }}
       >
@@ -495,7 +534,7 @@ const Scene4Regression: React.FC = () => {
         ))}
       </div>
 
-      <div style={{ display: "flex", gap: 20 }}>
+      <div style={{ display: "flex", gap: 18 }}>
         <div
           style={{
             flex: 1,
@@ -506,7 +545,7 @@ const Scene4Regression: React.FC = () => {
           }}
         >
           <div style={{ fontFamily: C.mono, fontSize: 12, color: C.muted }}>SAME-SCENARIO DELTA · MTM-01 (TURNS 1–2)</div>
-          <div style={{ fontSize: 28, fontWeight: 800, color: C.ok, marginTop: 4 }}>
+          <div style={{ fontSize: 27, fontWeight: 800, color: C.ok, marginTop: 4 }}>
             -74.6% Tokens · 4.6x Faster · 14 → 4 MCP Calls
           </div>
         </div>
@@ -520,7 +559,7 @@ const Scene4Regression: React.FC = () => {
           }}
         >
           <div style={{ fontFamily: C.mono, fontSize: 12, color: C.muted }}>DUAL VERIFIER · GEN_AI.DECIDE</div>
-          <div style={{ fontSize: 28, fontWeight: 800, color: C.accent, marginTop: 4 }}>
+          <div style={{ fontSize: 27, fontWeight: 800, color: C.accent, marginTop: 4 }}>
             Deterministic Physics (1.0/0.0) vs Live LLM-as-Judge
           </div>
         </div>
@@ -530,67 +569,34 @@ const Scene4Regression: React.FC = () => {
 };
 
 const Scene5LiveDemo: React.FC = () => {
+  const frame = useCurrentFrame();
+  const zoomA = interpolate(frame, [0, 650], [1.0, 1.04], { extrapolateRight: "clamp" });
+  const zoomB = interpolate(frame, [0, 650], [1.02, 1.0], { extrapolateRight: "clamp" });
+
   return (
-    <div style={{ display: "flex", gap: 24, width: "100%", alignItems: "stretch" }}>
-      <div
-        style={{
-          flex: "0 0 60%",
-          backgroundColor: C.surface,
-          border: `1px solid ${C.border}`,
-          borderRadius: 8,
-          overflow: "hidden",
-          display: "flex",
-          flexDirection: "column",
-        }}
-      >
-        <div
-          style={{
-            padding: "9px 14px",
-            borderBottom: `1px solid ${C.border}`,
-            fontFamily: C.mono,
-            fontSize: 12.5,
-            color: C.ok,
-            fontWeight: 700,
-          }}
-        >
-          LIVE CONTROL ROOM · gridguard-control-room.onrender.com
-        </div>
-        <div style={{ flex: 1, overflow: "hidden", backgroundColor: C.canvas }}>
-          <OffthreadVideo
-            src={staticFile("control_room_editorial.mp4")}
-            muted
-            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+    <div style={{ display: "flex", gap: 24, width: "100%", alignItems: "center" }}>
+      <div style={{ flex: 1 }}>
+        <EditorialWindow url="gridguard-control-room.onrender.com" badge="LIVE" cropTopPct={13.5} cropBottomPct={7.5}>
+          <Img
+            src={staticFile("render_live_control_room.png")}
+            style={{ width: "100%", height: "100%", objectFit: "fill", transform: `scale(${zoomA})` }}
           />
-        </div>
+        </EditorialWindow>
       </div>
 
-      <div
-        style={{
-          flex: 1,
-          backgroundColor: C.surface,
-          border: `1px solid ${C.border}`,
-          borderRadius: 8,
-          overflow: "hidden",
-          display: "flex",
-          flexDirection: "column",
-        }}
-      >
-        <div
-          style={{
-            padding: "9px 14px",
-            borderBottom: `1px solid ${C.border}`,
-            fontFamily: C.mono,
-            fontSize: 12.5,
-            color: C.accent,
-            fontWeight: 700,
-          }}
+      <div style={{ flex: 1 }}>
+        <EditorialWindow
+          url="ayushscodes-cs.github.io/sentry/replay/"
+          badge="REPLAY"
+          badgeColor={C.accent}
+          cropTopPct={13.5}
+          cropBottomPct={7.5}
         >
-          ZERO-KEY REPLAY · ayushscodes-cs.github.io/sentry/replay/
-        </div>
-        <Img
-          src={staticFile("replay_editorial.png")}
-          style={{ width: "100%", height: "100%", objectFit: "cover" }}
-        />
+          <Img
+            src={staticFile("replay_editorial.png")}
+            style={{ width: "100%", height: "100%", objectFit: "fill", transform: `scale(${zoomB})` }}
+          />
+        </EditorialWindow>
       </div>
     </div>
   );
@@ -598,7 +604,7 @@ const Scene5LiveDemo: React.FC = () => {
 
 const Scene6Results: React.FC = () => {
   const kpis = [
-    ["100%", "v2.0.0-b Pass Rate (Eval & 2020 Holdout)", C.ok],
+    ["19/19", "100% Pass on v2.0.0-b (Eval, 2020 Holdout & Gemini)", C.ok],
     ["-74.6%", "Multi-Turn Token Reduction (MTM-01)", C.accent],
     ["4.6x", "Faster End-to-End Dispatch Latency", C.text],
     ["0", "Blackouts & Silent Contradictions in v2.0.0-b", C.ok],
@@ -617,7 +623,7 @@ const Scene6Results: React.FC = () => {
             style={{
               backgroundColor: C.surface,
               border: `1px solid ${C.border}`,
-              borderRadius: 8,
+              borderRadius: 10,
               padding: "22px 20px",
             }}
           >
@@ -631,7 +637,7 @@ const Scene6Results: React.FC = () => {
         style={{
           backgroundColor: C.surface,
           border: `1px solid ${C.border}`,
-          borderRadius: 8,
+          borderRadius: 10,
           padding: "20px 24px",
           display: "grid",
           gridTemplateColumns: "repeat(3, 1fr)",
@@ -676,8 +682,8 @@ export const GridGuardDemo: React.FC = () => {
         const Comp = SCENE_COMPONENTS[idx];
         return (
           <Sequence key={scene.id} from={from} durationInFrames={scene.durationInFrames}>
-            <Audio src={staticFile(scene.audio)} />
-            <ChromeFrame chapterLabel={scene.label} caption={scene.caption} sceneIndex={idx}>
+            <Audio src={staticFile(scene.file)} />
+            <ChromeFrame chapterLabel={scene.title} cues={scene.cues} sceneIndex={idx}>
               <Comp />
             </ChromeFrame>
           </Sequence>

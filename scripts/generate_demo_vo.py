@@ -1,10 +1,9 @@
-"""Generate crisp neural voiceover MP3 chapters for the 2:15 GridGuard Remotion Demo Video via edge-tts."""
+"""Generate crisp neural voiceover MP3 chapters + exact phrase-synced subtitle cues via edge-tts."""
 
 from __future__ import annotations
 
 import asyncio
 import json
-import struct
 from pathlib import Path
 
 import edge_tts
@@ -67,22 +66,38 @@ CHAPTERS = [
         "title": "06 · VERIFIED IMPACT",
         "text": (
             "Across real 2019 evaluation scenarios and blind 2020 holdout episodes, "
-            "v2.0.0 cut multi-turn tokens by 74 percent, sped up dispatch by 4.6x, "
-            "and eliminated silent contradictions—all verified end-to-end in Sentry Agent Tracing."
+            "v2.0.0 achieved 100 percent pass rate across 19 completed turns, cut multi-turn tokens by 74 percent, "
+            "sped up dispatch by 4.6x, and eliminated silent contradictions—all verified in Sentry Agent Tracing."
         ),
     },
 ]
 
 
-def _mp3_duration_seconds(path: Path) -> float:
-    """Estimate MP3 duration via mutagen if present, else CBR/bit-rate fallback."""
-    try:
-        from mutagen.mp3 import MP3  # type: ignore
-        return float(MP3(str(path)).info.length)
-    except Exception:
-        # edge-tts outputs 48kbps mono MP3 (~6000 bytes/sec)
-        size = path.stat().st_size
-        return max(4.0, round(size / 6000.0, 2))
+def _group_words_into_cues(words: list[dict], max_words: int = 9) -> list[dict]:
+    """Group WordBoundary events into clean, readable 6–9 word caption cues."""
+    cues: list[dict] = []
+    buf: list[dict] = []
+    for w in words:
+        buf.append(w)
+        ends_clause = w["text"].endswith((".", ",", "—", ":", ";", "!", "?"))
+        if len(buf) >= max_words or (ends_clause and len(buf) >= 5):
+            cues.append(
+                {
+                    "start_sec": round(buf[0]["start"], 3),
+                    "end_sec": round(buf[-1]["end"], 3),
+                    "text": " ".join(x["text"] for x in buf),
+                }
+            )
+            buf = []
+    if buf:
+        cues.append(
+            {
+                "start_sec": round(buf[0]["start"], 3),
+                "end_sec": round(buf[-1]["end"], 3),
+                "text": " ".join(x["text"] for x in buf),
+            }
+        )
+    return cues
 
 
 async def main() -> None:
@@ -90,14 +105,43 @@ async def main() -> None:
     meta = []
     for ch in CHAPTERS:
         out_path = OUT_DIR / f"{ch['id']}.mp3"
-        comm = edge_tts.Communicate(ch["text"], VOICE, rate="+4%")
-        await comm.save(str(out_path))
-        dur = _mp3_duration_seconds(out_path)
-        meta.append({"id": ch["id"], "title": ch["title"], "file": out_path.name, "duration_sec": round(dur, 2), "text": ch["text"]})
-        print(f"Generated {out_path.name}: {dur:.2f}s")
+        comm = edge_tts.Communicate(ch["text"], VOICE, rate="+4%", boundary="WordBoundary")
+        words: list[dict] = []
+        audio_chunks = bytearray()
+        async for chunk in comm.stream():
+            if chunk["type"] == "audio":
+                audio_chunks.extend(chunk["data"])
+            elif chunk["type"] == "WordBoundary":
+                start_s = chunk["offset"] / 10_000_000.0
+                dur_s = chunk["duration"] / 10_000_000.0
+                words.append({"text": chunk["text"], "start": start_s, "end": start_s + dur_s})
+
+        out_path.write_bytes(audio_chunks)
+        cues = _group_words_into_cues(words)
+        dur = max((c["end_sec"] for c in cues), default=len(audio_chunks) / 6000.0) + 0.6
+        meta.append(
+            {
+                "id": ch["id"],
+                "title": ch["title"],
+                "file": out_path.name,
+                "duration_sec": round(dur, 2),
+                "cues": cues,
+            }
+        )
+        print(f"Generated {out_path.name}: {dur:.2f}s ({len(cues)} synced caption cues)")
 
     meta_path = OUT_DIR / "vo_meta.json"
-    meta_path.write_text(json.dumps({"voice": VOICE, "chapters": meta, "total_sec": round(sum(m["duration_sec"] for m in meta), 2)}, indent=2), encoding="utf-8")
+    meta_path.write_text(
+        json.dumps(
+            {
+                "voice": VOICE,
+                "chapters": meta,
+                "total_sec": round(sum(m["duration_sec"] for m in meta), 2),
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
     print(f"Total VO duration: {sum(m['duration_sec'] for m in meta):.2f}s -> {meta_path}")
 
 

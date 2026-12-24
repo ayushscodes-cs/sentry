@@ -5,44 +5,230 @@
       "id": "ch01_hook",
       "title": "01 \u00b7 THE SILENT BLACKOUT",
       "file": "ch01_hook.mp3",
-      "duration_sec": 20.16,
-      "text": "An AI agent returned HTTP 200 OK and told operators the city power grid was balanced. In reality, two neighborhoods were in blackout at 58.9 Hertz. Here is how Sentry Agent Tracing exposed every hidden failure inside GridGuard, our multi-agent microgrid control room grounded in real European grid data."
+      "duration_sec": 20.4,
+      "cues": [
+        {
+          "start_sec": 0.1,
+          "end_sec": 4.138,
+          "text": "An AI agent returned HTTP 200 OK and told"
+        },
+        {
+          "start_sec": 4.162,
+          "end_sec": 7.466,
+          "text": "operators the city power grid was balanced In reality"
+        },
+        {
+          "start_sec": 7.55,
+          "end_sec": 11.324,
+          "text": "two neighborhoods were in blackout at 58.9 Hertz Here"
+        },
+        {
+          "start_sec": 11.336,
+          "end_sec": 14.509,
+          "text": "is how Sentry Agent Tracing exposed every hidden failure"
+        },
+        {
+          "start_sec": 14.521,
+          "end_sec": 18.403,
+          "text": "inside GridGuard our multi-agent microgrid control room grounded in"
+        },
+        {
+          "start_sec": 18.415,
+          "end_sec": 19.798,
+          "text": "real European grid data"
+        }
+      ]
     },
     {
       "id": "ch02_arch",
       "title": "02 \u00b7 CROSS-PROCESS TRACING",
       "file": "ch02_arch.mp3",
-      "duration_sec": 23.3,
-      "text": "GridGuard runs a three-agent dispatch team\u2014Triage, Dispatch Executor, and a dual Safety Auditor\u2014talking to a separate-process Streamable HTTP MCP server backed by SQLite. Every operator turn emits one distributed Sentry trace linking agent spans, memory, handoffs, MCP tool calls, SQLite queries, and two gen_ai.decide verification spans."
+      "duration_sec": 23.55,
+      "cues": [
+        {
+          "start_sec": 0.1,
+          "end_sec": 4.187,
+          "text": "GridGuard runs a three-agent dispatch team Triage Dispatch Executor"
+        },
+        {
+          "start_sec": 4.439,
+          "end_sec": 7.3,
+          "text": "and a dual Safety Auditor talking to a separate-process"
+        },
+        {
+          "start_sec": 7.312,
+          "end_sec": 12.069,
+          "text": "Streamable HTTP MCP server backed by SQLite Every operator"
+        },
+        {
+          "start_sec": 12.081,
+          "end_sec": 15.146,
+          "text": "turn emits one distributed Sentry trace linking agent spans"
+        },
+        {
+          "start_sec": 15.326,
+          "end_sec": 19.978,
+          "text": "memory handoffs MCP tool calls SQLite queries and two"
+        },
+        {
+          "start_sec": 19.99,
+          "end_sec": 22.947,
+          "text": "gen_ai . decide verification spans"
+        }
+      ]
     },
     {
       "id": "ch03_v1_bug",
       "title": "03 \u00b7 BUG 1: REASONING STARVATION",
       "file": "ch03_v1_bug.mp3",
-      "duration_sec": 23.02,
-      "text": "In our v1.0 baseline on real 2019 grid ramps, pass rate collapsed to 35 percent with 13 blackouts. Sentry's AI Spans immediately revealed why: gpt-oss-120b spent 92 percent of its output tokens on hidden reasoning, hit max tokens before emitting a single dispatch command, and still returned HTTP 200."
+      "duration_sec": 23.26,
+      "cues": [
+        {
+          "start_sec": 0.1,
+          "end_sec": 4.379,
+          "text": "In our v1.0 baseline on real 2019 grid ramps"
+        },
+        {
+          "start_sec": 4.679,
+          "end_sec": 8.956,
+          "text": "pass rate collapsed to 35 percent with 13 blackouts Sentry's"
+        },
+        {
+          "start_sec": 8.968,
+          "end_sec": 14.966,
+          "text": "AI Spans immediately revealed why gpt-oss-120b spent 92 percent of"
+        },
+        {
+          "start_sec": 14.978,
+          "end_sec": 17.935,
+          "text": "its output tokens on hidden reasoning hit max tokens"
+        },
+        {
+          "start_sec": 17.947,
+          "end_sec": 21.192,
+          "text": "before emitting a single dispatch command and still returned"
+        },
+        {
+          "start_sec": 21.276,
+          "end_sec": 22.658,
+          "text": "HTTP 200"
+        }
+      ]
     },
     {
       "id": "ch04_regression",
       "title": "04 \u00b7 HONEST REGRESSION & FIX",
       "file": "ch04_regression.mp3",
-      "duration_sec": 22.78,
-      "text": "Our first fix\u2014v2.0.0-a\u2014eliminated blackouts, but Sentry's token telemetry caught a brutal regression: sequential atomic MCP tools multiplied token usage by 2.8x and still violated hourly tariff caps. So in v2.0.0-b we shipped composite MCP tools, a deterministic budget gate, and capped reasoning effort."
+      "duration_sec": 23.03,
+      "cues": [
+        {
+          "start_sec": 0.1,
+          "end_sec": 1.951,
+          "text": "Our first fix v2 ."
+        },
+        {
+          "start_sec": 1.963,
+          "end_sec": 6.494,
+          "text": "0 . 0-a eliminated blackouts but Sentry's token telemetry"
+        },
+        {
+          "start_sec": 6.506,
+          "end_sec": 10.449,
+          "text": "caught a brutal regression sequential atomic MCP tools multiplied"
+        },
+        {
+          "start_sec": 10.461,
+          "end_sec": 11.963,
+          "text": "token usage by 2 ."
+        },
+        {
+          "start_sec": 11.975,
+          "end_sec": 15.326,
+          "text": "8x and still violated hourly tariff caps So in"
+        },
+        {
+          "start_sec": 15.338,
+          "end_sec": 18.944,
+          "text": "v2 . 0 . 0-b we shipped composite MCP"
+        },
+        {
+          "start_sec": 18.956,
+          "end_sec": 22.43,
+          "text": "tools a deterministic budget gate and capped reasoning effort"
+        }
+      ]
     },
     {
       "id": "ch05_live_demo",
       "title": "05 \u00b7 LIVE CONTROL ROOM & REPLAY",
       "file": "ch05_live_demo.mp3",
-      "duration_sec": 21.58,
-      "text": "Watch GridGuard v2 stabilize a live renewable cliff in our editorial control room: supply balances to 60.00 Hertz with zero blackouts, protected hospital load at 100 percent, and every span flowing live to Sentry across both Groq and Google Gemini. Judges can also inspect every recorded trace with zero API keys in our Replay Archive."
+      "duration_sec": 21.83,
+      "cues": [
+        {
+          "start_sec": 0.1,
+          "end_sec": 3.285,
+          "text": "Watch GridGuard v2 stabilize a live renewable cliff in"
+        },
+        {
+          "start_sec": 3.297,
+          "end_sec": 7.756,
+          "text": "our editorial control room supply balances to 60.00 Hertz"
+        },
+        {
+          "start_sec": 7.768,
+          "end_sec": 12.249,
+          "text": "with zero blackouts protected hospital load at 100 percent and"
+        },
+        {
+          "start_sec": 12.262,
+          "end_sec": 14.954,
+          "text": "every span flowing live to Sentry across both Groq"
+        },
+        {
+          "start_sec": 15.002,
+          "end_sec": 18.199,
+          "text": "and Google Gemini Judges can also inspect every recorded"
+        },
+        {
+          "start_sec": 18.211,
+          "end_sec": 21.228,
+          "text": "trace with zero API keys in our Replay Archive"
+        }
+      ]
     },
     {
       "id": "ch06_results",
       "title": "06 \u00b7 VERIFIED IMPACT",
       "file": "ch06_results.mp3",
-      "duration_sec": 18.02,
-      "text": "Across real 2019 evaluation scenarios and blind 2020 holdout episodes, v2.0.0 cut multi-turn tokens by 74 percent, sped up dispatch by 4.6x, and eliminated silent contradictions\u2014all verified end-to-end in Sentry Agent Tracing."
+      "duration_sec": 21.67,
+      "cues": [
+        {
+          "start_sec": 0.1,
+          "end_sec": 4.631,
+          "text": "Across real 2019 evaluation scenarios and blind 2020 holdout"
+        },
+        {
+          "start_sec": 4.643,
+          "end_sec": 10.797,
+          "text": "episodes v2.0.0 achieved 100 percent pass rate across 19 completed"
+        },
+        {
+          "start_sec": 10.809,
+          "end_sec": 15.387,
+          "text": "turns cut multi-turn tokens by 74 percent sped up dispatch"
+        },
+        {
+          "start_sec": 15.399,
+          "end_sec": 19.185,
+          "text": "by 4 . 6x and eliminated silent contradictions all"
+        },
+        {
+          "start_sec": 19.197,
+          "end_sec": 21.072,
+          "text": "verified in Sentry Agent Tracing"
+        }
+      ]
     }
   ],
-  "total_sec": 128.86
+  "total_sec": 133.74
 }
