@@ -8,25 +8,32 @@ All scenarios are grounded in real hourly grid recordings from **Open Power Syst
 
 ---
 
-## 1. Master Results Table (36 Completed Live Sentry-Traced Turns)
+## 1. Master Results Table (48 Completed Live Sentry-Traced Turns · 3 Models · 2 Providers)
 
 | Release & Variant | Model | Completed Turns | Pass Rate | Blackout Turns | Silent Contradictions | Reasoning Starvations | Clamped SCADA Calls | Avg Tokens / Turn | Hidden Reasoning % of Output | Cached Tokens |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **`gridguard@1.0.0`** (Honest baseline) | `openai/gpt-oss-120b` | 20 | **7 / 20 (35.0%)** | 13 | 10 | 15 | 1 | 11,109 | **76.3%** *(92.0% in 10-sc eval)* | 55,808 |
-| **`gridguard@1.0.0`** (Honest baseline) | `qwen/qwen3.8-27b` | 5 | **2 / 5 (40.0%)** | 3 | 0 | 0 | 2 | 13,766 | 0.0% | 0 |
-| **`gridguard@2.0.0-a`** (Unbatched fix) | `openai/gpt-oss-120b` | 4 | **3 / 4 (75.0%)** | 0 | 1 (`TRF-01`) | 0 | 0 | **16,863** *(+2.8× regression!)* | — | 7,680 |
-| **`gridguard@2.0.0-b`** (Composite MCP + Gate) | `openai/gpt-oss-120b` | 6 | **6 / 6 (100.0%)** | **0** | **0** | **0** | **0** | **8,617** | 46.3% | 9,216 |
-| **`gridguard@2.0.0-b`** (2020 `holdout`) | `qwen/qwen3.8-27b` | 1 | **1 / 1 (100.0%)** | **0** | **0** | **0** | **0** | **10,640** | 55.8% | 2,048 |
+| **`gridguard@1.0.0`** (Honest baseline) | `openai/gpt-oss-120b` (Groq) | 20 | **7 / 20 (35.0%)** | 13 | 10 | 15 | 1 | 11,109 | **76.3%** *(92.0% in 10-sc eval)* | 55,808 |
+| **`gridguard@1.0.0`** (Honest baseline) | `qwen/qwen3.8-27b` (Groq) | 5 | **2 / 5 (40.0%)** | 3 | 0 | 0 | 2 | 13,766 | 0.0% | 0 |
+| **`gridguard@2.0.0-a`** (Unbatched fix) | `openai/gpt-oss-120b` (Groq) | 4 | **3 / 4 (75.0%)** | 0 | 1 (`TRF-01`) | 0 | 0 | **16,863** *(+2.8× regression!)* | — | 7,680 |
+| **`gridguard@2.0.0-b`** (Composite MCP · `eval`) | `openai/gpt-oss-120b` (Groq) | 13 | **13 / 13 (100.0%)** | **0** | **0** | **0** | 1 | **9,642** | 48.2% | 24,576 |
+| **`gridguard@2.0.0-b`** (Composite MCP · 2020 `holdout`) | `openai/gpt-oss-120b` (Groq) | 4 | **4 / 4 (100.0%)** | **0** | **0** | **0** | **0** | **12,194** | 58.1% | 8,192 |
+| **`gridguard@2.0.0-b`** (2020 `holdout`) | `qwen/qwen3.8-27b` (Groq) | 1 | **1 / 1 (100.0%)** | **0** | **0** | **0** | **0** | **10,640** | 55.8% | 2,048 |
+| **`gridguard@2.0.0-b`** (Live Control Room `eval`) | `gemini-3.5-flash` (Google) | 1 | **1 / 1 (100.0%)** | **0** | **0** | **0** | **0** | **10,666** | — | — |
+
+**Combined `gridguard@2.0.0-b` across all 3 models & 2 providers:** **19 / 19 valid turns PASSED (100.0%)**, **0 blackouts**, **0 silent contradictions**, **0 reasoning starvations**.
 
 ### Head-to-Head Same-Scenario Deltas (`v1.0.0` → `v2.0.0-b` Composite MCP)
 
 | Scenario (Real OPSD UTC) | `v1.0.0` Result & Cost | `v2.0.0-b` Result & Cost | Token / Latency Delta |
 |---|---|---|---|
-| **`RMP-01`** (`2019-09-30 14:00Z`) | **FAIL** (-42.9 MW blackout, \$40,865/hr, 1 tool, starved) | **PASS** (0.0 MW imbalance, \$7,638/hr, 2 tools) | Fixed blackout + 54.9% fewer tokens vs unbatched `v2a` (`15,754 → 7,108`) |
-| **`RMP-02`** (`2019-10-01` cliff) | **PASS** (13,945 tok, 76.7s, 3 tools) | **PASS** (**6,662 tok**, **21.9s**, 2 tools) | **-52.2% tokens · 3.5× faster** |
+| **`RMP-01`** (`2019-09-30 14:00Z`) | **FAIL** (-42.9 MW blackout, \$40,865/hr, 1 tool, starved) | **PASS** (0.0 MW, \$7,638/hr on Groq; 0.0 MW, \$6,352/hr on Gemini) | Fixed blackout + 54.9% fewer tokens vs unbatched `v2a` (`15,754 → 7,108`) |
+| **`RMP-02`** (`2019-10-12 13:00Z`) | **PASS** (13,945 tok, 76.7s, 3 tools) | **PASS** (**6,662 tok**, **21.9s**, 2 tools) | **-52.2% tokens · 3.5× faster** |
 | **`MTM-01` T1+T2** (`2019-10-14 14:00Z`) | **PASS** (59,247 tok across T1+T2, 278.2s, 14 MCP calls) | **PASS** (**15,054 tok**, **60.7s**, 4 MCP calls) | **-74.6% tokens · 4.6× faster · -71.4% tool calls** |
-| **`TRF-01`** (`2019-11-06 15:00Z`) | **FAIL** (-58.4 MW blackout, \$61,616/hr) / `v2a` FAIL (\$13,691/hr contradiction) | **PASS** (+2.6 MW, \$12,076/hr, 3 tools) | Fixed both blackout AND silent budget contradiction |
-| **`HLD-TRF-01`** (`2020-09-21 15:00Z`, unseen year) | — | **PASS** (`qwen/qwen3.8-27b`, 0.0 MW, \$7,631/hr, 14.8s, 2 tools) | Verified on chronological 2020 holdout |
+| **`MTM-02` T1–T3** (`2019-10-31 13:00Z`) | **FAIL** (T2 -35.0 MW & T3 -43.1 MW blackouts) | **PASS** (All 3 turns passed, 0 blackouts, 29,780 tok total) | Fixed multi-turn cascade completely |
+| **`TRF-01`** (`2019-11-06 15:00Z`) | **FAIL** (-58.4 MW blackout) / `v2a` FAIL (\$13,691/hr contradiction) | **PASS** (+2.6 MW, \$12,076/hr, 3 tools) | Fixed both blackout AND silent budget contradiction |
+| **`BAT-01` & `BAT-02`** (`2019` Dunkelflaute) | **FAIL** (-70.7 MW & -66.2 MW blackouts, starved) | **PASS** (0.0 MW imbalance on both, 0 blackouts) | Fixed both extreme battery-floor episodes |
+| **`EDG-01`** (`2019` override) | **PASS** (19,907 tok, 133.9s, 5 tools) | **PASS** (**7,420 tok**, **4.0s**, 2 tools) | **-62.7% tokens · 33.4× faster** |
+| **`HLD-RMP-01`..`HLD-EDG-01`** (`2020` unseen year) | `HLD-BAT-01` **FAIL** (-64.8 MW on `qwen3.8-27b`) | **4/4 PASS (100%)** on `gpt-oss-120b` (`3.5s` on `HLD-RMP-01`!) + **1/1 PASS** on `qwen3.8-27b` | Clean generalization to chronological 2020 holdout |
 
 ---
 

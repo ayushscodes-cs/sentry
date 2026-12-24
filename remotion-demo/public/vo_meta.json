@@ -1,0 +1,48 @@
+{
+  "voice": "en-US-AndrewNeural",
+  "chapters": [
+    {
+      "id": "ch01_hook",
+      "title": "01 \u00b7 THE SILENT BLACKOUT",
+      "file": "ch01_hook.mp3",
+      "duration_sec": 20.16,
+      "text": "An AI agent returned HTTP 200 OK and told operators the city power grid was balanced. In reality, two neighborhoods were in blackout at 58.9 Hertz. Here is how Sentry Agent Tracing exposed every hidden failure inside GridGuard, our multi-agent microgrid control room grounded in real European grid data."
+    },
+    {
+      "id": "ch02_arch",
+      "title": "02 \u00b7 CROSS-PROCESS TRACING",
+      "file": "ch02_arch.mp3",
+      "duration_sec": 23.3,
+      "text": "GridGuard runs a three-agent dispatch team\u2014Triage, Dispatch Executor, and a dual Safety Auditor\u2014talking to a separate-process Streamable HTTP MCP server backed by SQLite. Every operator turn emits one distributed Sentry trace linking agent spans, memory, handoffs, MCP tool calls, SQLite queries, and two gen_ai.decide verification spans."
+    },
+    {
+      "id": "ch03_v1_bug",
+      "title": "03 \u00b7 BUG 1: REASONING STARVATION",
+      "file": "ch03_v1_bug.mp3",
+      "duration_sec": 23.02,
+      "text": "In our v1.0 baseline on real 2019 grid ramps, pass rate collapsed to 35 percent with 13 blackouts. Sentry's AI Spans immediately revealed why: gpt-oss-120b spent 92 percent of its output tokens on hidden reasoning, hit max tokens before emitting a single dispatch command, and still returned HTTP 200."
+    },
+    {
+      "id": "ch04_regression",
+      "title": "04 \u00b7 HONEST REGRESSION & FIX",
+      "file": "ch04_regression.mp3",
+      "duration_sec": 22.78,
+      "text": "Our first fix\u2014v2.0.0-a\u2014eliminated blackouts, but Sentry's token telemetry caught a brutal regression: sequential atomic MCP tools multiplied token usage by 2.8x and still violated hourly tariff caps. So in v2.0.0-b we shipped composite MCP tools, a deterministic budget gate, and capped reasoning effort."
+    },
+    {
+      "id": "ch05_live_demo",
+      "title": "05 \u00b7 LIVE CONTROL ROOM & REPLAY",
+      "file": "ch05_live_demo.mp3",
+      "duration_sec": 21.58,
+      "text": "Watch GridGuard v2 stabilize a live renewable cliff in our editorial control room: supply balances to 60.00 Hertz with zero blackouts, protected hospital load at 100 percent, and every span flowing live to Sentry across both Groq and Google Gemini. Judges can also inspect every recorded trace with zero API keys in our Replay Archive."
+    },
+    {
+      "id": "ch06_results",
+      "title": "06 \u00b7 VERIFIED IMPACT",
+      "file": "ch06_results.mp3",
+      "duration_sec": 18.02,
+      "text": "Across real 2019 evaluation scenarios and blind 2020 holdout episodes, v2.0.0 cut multi-turn tokens by 74 percent, sped up dispatch by 4.6x, and eliminated silent contradictions\u2014all verified end-to-end in Sentry Agent Tracing."
+    }
+  ],
+  "total_sec": 128.86
+}

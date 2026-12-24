@@ -4,9 +4,12 @@
 
 **GridGuard** is an interactive visual city microgrid simulator controlled by a **3-agent AI dispatch team** talking to a **separate-process Streamable-HTTP MCP server** (`mcp==2.3.0`) backed by **SQLite**, grounded in real hourly grid telemetry from **Open Power System Data (OPSD)** (`doi:10.25832/time_series/2020-10-06`), and instrumented end-to-end with **Sentry Python SDK 3.1.0 Agent Tracing**.
 
+- **Live Control Room (Zero Login):** [https://gridguard-control-room.onrender.com](https://gridguard-control-room.onrender.com)
+- **Zero-Key Recorded Benchmark Replay:** [https://ayushscodes-cs.github.io/sentry/replay/](https://ayushscodes-cs.github.io/sentry/replay/)
 - **Empirical Findings & Trace Registry:** [`docs/FINDINGS.md`](docs/FINDINGS.md)
-- **Zero-Key Recorded Benchmark Replay:** `docs/replay/index.html` (or `/replay/` on the running app)
 - **DEV.to Submission Draft:** [`docs/DEV_SUBMISSION_DRAFT.md`](docs/DEV_SUBMISSION_DRAFT.md)
+
+![GridGuard Live Editorial Control Room](docs/screenshots/control_room_editorial.png)
 
 ---
 

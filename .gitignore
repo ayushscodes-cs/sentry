@@ -10,6 +10,8 @@ __pycache__/
 benchmark_results/
 node_modules/
 remotion-demo/out/
+remotion-demo/public/*.mp4
+remotion-demo/public/*.mp3
 dist/
 build/
 *.egg-info/
