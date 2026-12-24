@@ -28,8 +28,8 @@ tags: devchallenge, sentrychallenge, ai, observability
 <!-- INSERT YOUTUBE DEMO VIDEO (2:15-2:30 Remotion walkthrough) -->
 `{% youtube YOUR_VIDEO_ID %}`
 
-- **Live Control Room (Zero Login):** [https://gridguard-control-room.onrender.com](https://gridguard-control-room.onrender.com)
-  - *Tip for Judges:* The starting city grid crisis (`58.76 Hz`, `-49.5 MW`, 2 zones in outage) is intentionally identical for both releases so you get a fair apples-to-apples test. Use the **`V1 BUGGY | V2 FIXED`** toggle in the top bar to switch which agent release executes when you click **`RUN TURN`** (`gridguard@1.0.0` atomic tools + unguarded reasoning vs `gridguard@2.0.0` composite MCP tools + budget gate), or expand **`FAULT INJECTOR & MEMORY`** on the bottom-left to inject live faults.
+- **Live Control Room (Zero Login):** [https://gridguard-control-room.onrender.com](https://gridguard-control-room.onrender.com) *(Free Render Docker instance — may take ~30s on first cold start; for instant zero-wait inspection, use the Replay Archive below)*
+  - **How to Test (30 seconds):** The starting city grid crisis (`58.76 Hz`, `-49.5 MW`, 2 zones in outage) is intentionally identical for both releases for a fair before/after test. Use the **`V1 BUGGY | V2 FIXED`** toggle in the top bar to pick which agent release runs when you click **`RUN TURN 1/3`** (`gridguard@1.0.0` atomic tools + unguarded reasoning vs `gridguard@2.0.0` composite MCP tools + budget gate), switch providers (`Google · gemini-3.5-flash` or `Groq · openai/gpt-oss-120b`), or expand **`FAULT INJECTOR & MEMORY`** on the bottom-left to inject live faults.
 - **Zero-Key Recorded Benchmark Replay (Instant, No Cold Start):** [https://ayushscodes-cs.github.io/sentry/replay/](https://ayushscodes-cs.github.io/sentry/replay/) *(switch between all 11 recorded live runs in the top dropdown to compare `v1.0.0` FAIL traces against `v2.0.0` PASS traces with no API key)*
 
 ![GridGuard Live Editorial Control Room](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/control_room_editorial.png)
@@ -76,17 +76,17 @@ gen_ai.invoke_agent  [GridGuard Orchestrator]  (eval.outcome, eval.claim_matches
 
 ## What the Traces Showed
 
-### 1. How It Performs (`v1.0.0` vs. Unbatched `v2.0.0-a` vs. Composite MCP `v2.0.0-b`)
+### 1. How It Performs — Latency, Tokens, Cost & Safety (`v1.0.0` → `v2.0.0-a` → `v2.0.0-b`)
 
-| Release | Model | Completed Turns | Pass Rate | Blackouts | Silent Contradictions | Reasoning Starvations | Avg Tokens/Turn |
-|---|---|---:|---:|---:|---:|---:|---:|
-| `gridguard@1.0.0` | `openai/gpt-oss-120b` (Groq) | 20 | **35.0%** (7/20) | 13 | 10 | 15 | 11,109 |
-| `gridguard@1.0.0` | `qwen/qwen3.8-27b` (Groq) | 5 | **40.0%** (2/5) | 3 | 0 | 0 | 13,766 |
-| `gridguard@2.0.0-a` *(regression)* | `openai/gpt-oss-120b` (Groq) | 4 | **75.0%** (3/4) | 0 | 1 | 0 | **16,863** (+2.8×) |
-| `gridguard@2.0.0-b` *(composite · eval)* | `openai/gpt-oss-120b` (Groq) | 13 | **100.0%** (13/13) | **0** | **0** | **0** | **9,642** |
-| `gridguard@2.0.0-b` *(2020 holdout)* | `openai/gpt-oss-120b` (Groq) | 4 | **100.0%** (4/4) | **0** | **0** | **0** | **12,194** |
-| `gridguard@2.0.0-b` *(2020 holdout)* | `qwen/qwen3.8-27b` (Groq) | 1 | **100.0%** (1/1) | **0** | **0** | **0** | **10,640** |
-| `gridguard@2.0.0-b` *(live UI · eval)* | `gemini-3.5-flash` (Google) | 1 | **100.0%** (1/1) | **0** | **0** | **0** | **10,666** |
+| Release | Model (Provider) | Turns | Pass Rate | Blackouts | Silent Contradictions | Avg Tokens/Turn | P50 Latency | Est. Cost/Turn |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `gridguard@1.0.0` | `openai/gpt-oss-120b` (Groq) | 20 | **35.0%** (7/20) | 13 | 10 | 11,109 | 37.1s | \$0.0028 |
+| `gridguard@1.0.0` | `qwen/qwen3.8-27b` (Groq) | 5 | **40.0%** (2/5) | 3 | 0 | 13,766 | 65.3s | \$0.0036 |
+| `gridguard@2.0.0-a` *(regression)* | `openai/gpt-oss-120b` (Groq) | 4 | **75.0%** (3/4) | 0 | 1 | **16,863** (+2.8×) | 75.8s | \$0.0034 |
+| `gridguard@2.0.0-b` *(composite · eval)* | `openai/gpt-oss-120b` (Groq) | 13 | **100.0%** (13/13) | **0** | **0** | **9,642** | 37.0s *(4.0s min)* | \$0.0020 |
+| `gridguard@2.0.0-b` *(2020 holdout)* | `openai/gpt-oss-120b` (Groq) | 4 | **100.0%** (4/4) | **0** | **0** | **12,194** | 30.4s *(3.5s min)* | \$0.0026 |
+| `gridguard@2.0.0-b` *(2020 holdout)* | `qwen/qwen3.8-27b` (Groq) | 1 | **100.0%** (1/1) | **0** | **0** | **10,640** | 14.8s | \$0.0030 |
+| `gridguard@2.0.0-b` *(live UI · eval)* | `gemini-3.5-flash` (Google) | 1 | **100.0%** (1/1) | **0** | **0** | **10,666** | 77.0s | \$0.0029 |
 
 ### 2. What Went Wrong (Three Real Failures Exposed Only by Traces)
 1. **Reasoning-Token Starvation (Trace `04cdecf5102b4ad8b0f16c23d104a4fb`, `RMP-01`):** `openai/gpt-oss-120b` spent **30,216 of 32,854 output tokens (92.0%)** in hidden chain-of-thought across our 10-scenario OPSD `eval` run. In **13 of 14 turns**, it hit `finish_reason="length"` before emitting a single actuator call — exiting with `HTTP 200 OK`, zero exceptions, and a `-42.9 MW` blackout.
