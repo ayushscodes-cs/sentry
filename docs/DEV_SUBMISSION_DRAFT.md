@@ -80,18 +80,18 @@ gen_ai.invoke_agent  [GridGuard Orchestrator]  (eval.outcome, eval.claim_matches
 
 | Release | Model (Provider) | Turns | Pass Rate | Blackouts | Silent Contradictions | Avg Tokens/Turn | P50 Latency | Est. Cost/Turn |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| `gridguard@1.0.0` | `openai/gpt-oss-120b` (Groq) | 20 | **35.0%** (7/20) | 13 | 10 | 11,109 | 37.1s | \$0.0028 |
-| `gridguard@1.0.0` | `qwen/qwen3.8-27b` (Groq) | 5 | **40.0%** (2/5) | 3 | 0 | 13,766 | 65.3s | \$0.0036 |
-| `gridguard@2.0.0-a` *(regression)* | `openai/gpt-oss-120b` (Groq) | 4 | **75.0%** (3/4) | 0 | 1 | **16,863** (+2.8×) | 75.8s | \$0.0034 |
-| `gridguard@2.0.0-b` *(composite · eval)* | `openai/gpt-oss-120b` (Groq) | 13 | **100.0%** (13/13) | **0** | **0** | **9,642** | 37.0s *(4.0s min)* | \$0.0020 |
-| `gridguard@2.0.0-b` *(2020 holdout)* | `openai/gpt-oss-120b` (Groq) | 4 | **100.0%** (4/4) | **0** | **0** | **12,194** | 30.4s *(3.5s min)* | \$0.0026 |
-| `gridguard@2.0.0-b` *(2020 holdout)* | `qwen/qwen3.8-27b` (Groq) | 1 | **100.0%** (1/1) | **0** | **0** | **10,640** | 14.8s | \$0.0030 |
-| `gridguard@2.0.0-b` *(live UI · eval)* | `gemini-3.5-flash` (Google) | 1 | **100.0%** (1/1) | **0** | **0** | **10,666** | 77.0s | \$0.0029 |
+| `gridguard@1.0.0` | `openai/gpt-oss-120b` (Groq) | 20 | **35.0%** (7/20) | 13 | 10 | 11,109 | 37.1s | $0.0028 |
+| `gridguard@1.0.0` | `qwen/qwen3.8-27b` (Groq) | 5 | **40.0%** (2/5) | 3 | 0 | 13,766 | 65.3s | $0.0036 |
+| `gridguard@2.0.0-a` *(regression)* | `openai/gpt-oss-120b` (Groq) | 4 | **75.0%** (3/4) | 0 | 1 | **16,863** (+2.8×) | 75.8s | $0.0034 |
+| `gridguard@2.0.0-b` *(composite · eval)* | `openai/gpt-oss-120b` (Groq) | 13 | **100.0%** (13/13) | **0** | **0** | **9,642** | 37.0s *(4.0s min)* | $0.0020 |
+| `gridguard@2.0.0-b` *(2020 holdout)* | `openai/gpt-oss-120b` (Groq) | 4 | **100.0%** (4/4) | **0** | **0** | **12,194** | 30.4s *(3.5s min)* | $0.0026 |
+| `gridguard@2.0.0-b` *(2020 holdout)* | `qwen/qwen3.8-27b` (Groq) | 1 | **100.0%** (1/1) | **0** | **0** | **10,640** | 14.8s | $0.0030 |
+| `gridguard@2.0.0-b` *(live UI · eval)* | `gemini-3.5-flash` (Google) | 1 | **100.0%** (1/1) | **0** | **0** | **10,666** | 77.0s | $0.0029 |
 
 ### 2. What Went Wrong (Three Real Failures Exposed Only by Traces)
 1. **Reasoning-Token Starvation (Trace `04cdecf5102b4ad8b0f16c23d104a4fb`, `RMP-01`):** `openai/gpt-oss-120b` spent **30,216 of 32,854 output tokens (92.0%)** in hidden chain-of-thought across our 10-scenario OPSD `eval` run. In **13 of 14 turns**, it hit `finish_reason="length"` before emitting a single actuator call — exiting with `HTTP 200 OK`, zero exceptions, and a `-42.9 MW` blackout.
 2. **What Our First Fix Made Worse (`v2.0.0-a` Sequential Tool Staircase):** Giving the model headroom (`reasoning_effort="low"`, `max_tokens=2400`) eliminated every blackout — **but input tokens jumped 2.8× to `16,863`/turn** because the model called atomic tools one-by-one across 6–8 LLM round trips, triggering repeated Groq 8k TPM `HTTP 429` retry stalls (visible right under `gen_ai.chat`).
-3. **Silent Budget Contradiction & Ramp Clamps:** In trace `bc71e93d8f214876ad485a1cf9d6949c` (`TRF-01`), the agent balanced the grid at `0.0 MW` while leaving the \$380/MWh tie-line running (**\$13,691/hr vs \$9,600/hr cap**) and claimed success — caught immediately by our `gen_ai.decide` verifier (`eval.claim_matches=false`). Meanwhile `qwen/qwen3.8-27b` (`conv_v1_mtm-01_154432`) hit **2 silent SCADA ramp-rate clamps** and breached the battery SoC floor on Turn 3.
+3. **Silent Budget Contradiction & Ramp Clamps:** In trace `bc71e93d8f214876ad485a1cf9d6949c` (`TRF-01`), the agent balanced the grid at `0.0 MW` while leaving the $380/MWh tie-line running (**$13,691/hr vs $9,600/hr cap**) and claimed success — caught immediately by our `gen_ai.decide` verifier (`eval.claim_matches=false`). Meanwhile `qwen/qwen3.8-27b` (`conv_v1_mtm-01_154432`) hit **2 silent SCADA ramp-rate clamps** and breached the battery SoC floor on Turn 3.
 
 ### 3. How I Fixed It (`gridguard@2.0.0-b`)
 - **Reasoning budget + truncation retry:** `reasoning_effort="low"`, `max_tokens=2400`, explicit `eval.reasoning_starved` span flag, and 1 retry if truncated.
