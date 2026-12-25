@@ -1,6 +1,6 @@
 # GridGuard — Multi-Agent City Microgrid Control Room with Sentry Agent Tracing
 
-![GridGuard Editorial Cover](docs/screenshots/gridguard_cover.png)
+![GridGuard Editorial Cover](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/gridguard_cover.png)
 
 > Built for the **DEV × Sentry Agent Tracing Challenge** (`#sentrychallenge` / `#devchallenge`).
 
@@ -9,8 +9,8 @@
 - **Live Control Room (Zero Login):** [https://gridguard-control-room.onrender.com](https://gridguard-control-room.onrender.com) *(toggle **`V1 BUGGY | V2 FIXED`** and click **`RUN TURN`**)*
 - **Zero-Key Recorded Benchmark Replay (11 Live Runs):** [https://ayushscodes-cs.github.io/sentry/replay/](https://ayushscodes-cs.github.io/sentry/replay/)
 - **2:17 Narrated Demo Video:** [https://youtu.be/Lpu84dEcfwo](https://youtu.be/Lpu84dEcfwo)
-- **Empirical Findings & Trace Registry:** [`docs/FINDINGS.md`](docs/FINDINGS.md)
-- **DEV.to Submission Post:** [`docs/DEV_SUBMISSION_DRAFT.md`](docs/DEV_SUBMISSION_DRAFT.md)
+- **Empirical Findings & Trace Registry:** [`docs/FINDINGS.md`](https://github.com/ayushscodes-cs/sentry/blob/main/docs/FINDINGS.md)
+- **DEV.to Submission Post:** [`docs/DEV_SUBMISSION_DRAFT.md`](https://github.com/ayushscodes-cs/sentry/blob/main/docs/DEV_SUBMISSION_DRAFT.md)
 
 ---
 
@@ -34,11 +34,11 @@
 
 | Clean 3.48s Cross-Process MCP Waterfall (`holdout`) | Multi-Turn Conversations Timeline + Dual `gen_ai.decide` |
 |---|---|
-| ![Cross-Process Waterfall](docs/screenshots/sentry_v2_clean_waterfall.png) | ![Conversations Timeline](docs/screenshots/sentry_conv_timeline.png) |
+| ![Cross-Process Waterfall](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_v2_clean_waterfall.png) | ![Conversations Timeline](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_conv_timeline.png) |
 
 | Sentry AI Agents Overview (`627` LLM Calls · `866.8K` Tokens) | Live Editorial Control Room |
 |---|---|
-| ![AI Agents Overview](docs/screenshots/sentry_ai_overview.png) | ![Live Control Room](docs/screenshots/control_room_editorial.png) |
+| ![AI Agents Overview](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_ai_overview.png) | ![Live Control Room](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/control_room_editorial.png) |
 
 ---
 

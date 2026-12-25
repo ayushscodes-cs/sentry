@@ -22,6 +22,8 @@ All scenarios are grounded in real hourly grid recordings from **Open Power Syst
 
 **Combined `gridguard@2.0.0-b` across all 3 models & 2 providers:** **19 / 19 valid turns PASSED (100.0%)**, **0 blackouts**, **0 silent contradictions**, **0 reasoning starvations**.
 
+*Note: `gridguard@2.0.0-a` and `gridguard@2.0.0-b` denote pre-composite vs. composite-tool runs recorded under Sentry release `gridguard@2.0.0`.*
+
 ### Head-to-Head Same-Scenario Deltas (`v1.0.0` → `v2.0.0-b` Composite MCP)
 
 | Scenario (Real OPSD UTC) | `v1.0.0` Result & Cost | `v2.0.0-b` Result & Cost | Token / Latency Delta |
@@ -40,24 +42,27 @@ All scenarios are grounded in real hourly grid recordings from **Open Power Syst
 ## 2. Six Real Trace-Proven Findings
 
 ### Finding 1: Reasoning-Token Starvation (`HTTP 200 OK` → Zero Actuators → Blackout)
-- **What happened:** In `gridguard@1.0.0`, `openai/gpt-oss-120b` burned **30,216 of 32,854 output tokens (92.0%)** inside internal chain-of-thought reasoning (`gen_ai.usage.reasoning.output_tokens`). Under normal token caps (`max_tokens=500` for Triage, `1100` for Executor), **13 of 14 turns** hit `finish_reason="length"` *before* emitting tool calls or JSON—returning `HTTP 200 OK` with empty `content=""` and `tool_calls=[]`.
+- **What happened:** In `gridguard@1.0.0`, `openai/gpt-oss-120b` burned **30,216 of 32,854 output tokens (92.0%)** inside internal chain-of-thought reasoning (`gen_ai.usage.reasoning.output_tokens`). Under normal token caps (`max_tokens=500` for Triage, `1100` for Executor), **13 of 14 turns** hit `finish_reason="length"` *before* emitting tool calls or JSON—returning `HTTP 200 OK` with empty `content=""` and `tool_calls=[]`. The orchestrator's fallback string (`resp.content or "Grid dispatch sequence completed."` in `gridguard/agents/orchestrator.py`) turned those empty truncated replies into false-positive operator confirmations across all **10 `v1.0.0` silent contradictions**.
 - **Evidence in Sentry:** Trace `04cdecf5102b4ad8b0f16c23d104a4fb` (`RMP-01`, `v1.0.0`): `gen_ai.chat` recorded `1,528` reasoning tokens out of `1,647` output tokens, `finish_reason=["length"]`, `eval.reasoning_starved=true`, only 1 read tool call, 0 actuator calls, and `-42.9 MW` city blackout.
-- **Fix:** Added `reasoning_effort="low"`, raised completion headroom (`2400` / `1400`), instrumented `gridguard.reasoning_starvation`, and added a single truncation retry. Reasoning starvations dropped from **15/20 → 0/10**.
+- **Fix:** Added `reasoning_effort="low"`, raised completion headroom (`2400` / `1400`), instrumented `gridguard.reasoning_starvation`, and added a single truncation retry. Reasoning starvations dropped from **15/20 → 0/19** across all completed `v2.0.0-b` turns.
 
-### Finding 2: What Our First Fix Made Worse — The Sequential Tool Staircase (+2.8× Tokens)
-- **What happened:** Once reasoning starvation was fixed in `v2.0.0-a`, blackouts dropped to zero—**but input tokens exploded 2.8× (`6,036 → 16,863` tok/turn)**! Inspecting Sentry's `AI Spans` waterfall showed `gpt-oss-120b` invoking atomic MCP tools **one per LLM round-trip** across 6–8 sequential calls, re-sending the entire prompt + schema + growing history every turn and triggering repeated Groq 8k TPM `HTTP 429` stalls (visible as yellow `http.client` retry spans under `gen_ai.chat`).
+### Finding 2: What Our First Fix Made Worse — The Sequential Tool Staircase (+2.8× Total Tokens)
+- **What happened:** Once reasoning starvation was fixed in `v2.0.0-a`, blackouts dropped to zero—**but total tokens/turn jumped 2.8× (`6,036 → 16,863` on the matched 4-turn smoke slice)**! Inspecting Sentry's `AI Spans` waterfall showed `gpt-oss-120b` invoking atomic MCP tools **one per LLM round-trip** across 6–8 sequential calls, re-sending the entire prompt + schema + growing history every turn and triggering repeated Groq 8k TPM `HTTP 429` stalls (visible as yellow `http.client` retry spans under `gen_ai.chat`).
 - **Fix:** Built two composite MCP tools in `v2.0.0-b` (`get_dispatch_snapshot` and `apply_dispatch_plan`) plus concurrent tool execution (`asyncio.gather`). On `MTM-01` (T1+T2), MCP calls dropped **14 → 4 (-71.4%)**, tokens dropped **59,247 → 15,054 (-74.6%)**, and latency dropped **278.2s → 60.7s (4.6× faster)**.
 
 ### Finding 3: Silent Budget Contradiction Caught by `gen_ai.decide`
 - **What happened:** In `v2.0.0-a` trace `bc71e93d8f214876ad485a1cf9d6949c` (`TRF-01`), the agent balanced the grid (`0.0 MW` imbalance) by leaving the \$380/MWh tie-line running and never touching the 68% battery—spending **\$13,691/hr against a \$9,600/hr cap** while reporting success.
 - **Fix:** Wired active SQLite constraints and budget checks directly into `apply_dispatch_plan` / `simulate_next_tick`, and replaced phrase-matching with a structured `CLAIM_JSON` checked by an honest deterministic `gen_ai.decide` span (`eval.claim_matches`). In `v2.0.0-b` trace `af71f3a18e714351b3915ac270f8c3fa`, `TRF-01` passed cleanly.
 
-### Finding 4: Cross-Model Failure Divergence (`qwen/qwen3.8-27b` Ramp Clamping & Battery Floor Breach)
-- **What happened:** Unlike `gpt-oss-120b` (which starved on reasoning tokens), `qwen/qwen3.8-27b` had **0 reasoning starvations** in `v1.0.0`, but hit **2 silent SCADA ramp-rate clamps** during `MTM-01` (`conv_v1_mtm-01_154432`), blacked out Turn 2 (`-11.6 MW`) and Turn 3 (`-10.6 MW`), and breached `battery_above_soc_floor` on Turn 3.
+### Finding 4: Cross-Model Failure Divergence (`qwen/qwen3.8-27b` Ramp Clamping & Early Text Exit)
+- **What happened:** Unlike `gpt-oss-120b` (which starved on reasoning tokens), `qwen/qwen3.8-27b` (`benchmark_results/official_qwen/20261223_154432_v1_core_groq.json`) had **0 reasoning starvations** in `v1.0.0`, hit **2 silent `status="ok"` SCADA ramp-rate clamps** (`ramp_rate_limit(max_delta=15.0MW/tick)`) across `RMP-01` (`shortfall=13.0 MW`) and `MTM-01` Turn 1 (`shortfall=10.0 MW`, both passed), and blacked out `MTM-01` Turn 2 (`-11.6 MW`, trace `0021e8bf6ade4bd1a2ac7b12eb860a06`) and Turn 3 (`-10.6 MW` + `battery_above_soc_floor` breach at `18.26% < 25%`, trace `5af3efc259f1418cac1f58ba936fcf77`) because after reading telemetry it emitted plain-text reasoning with `tool_calls=[]` (`finish_reason="length"`), causing the executor loop to exit before calling actuators.
 
 ### Finding 5: True Cross-Process Distributed Tracing Over Streamable-HTTP MCP
 - Running `GridMCP` as a separate `uvicorn` process (`port 8001`) with `StarletteIntegration` + `MCPIntegration` and propagating `sentry-trace` + `baggage` headers via `httpx2` produced clean single-trace waterfalls (`1ba3c633cc9b41958bd59678fccd21f1`):
   `gen_ai.execute_tool (340ms)` → `http.client POST /mcp/v2/ (28.5ms)` → `http.server POST /mcp/v2/ (19.6ms)` → `mcp.server tools/call (12.5ms)` → `db.sql.query SELECT state_json (2.65ms)`.
+
+### Finding 6: Dual `gen_ai.decide` Verifier (`eval.llm_judge_fooled = 0` vs. Judge/Physics Disagreements)
+- Across all benchmarked turns with the secondary text-only LLM judge (`openai/gpt-oss-20b`), `eval.llm_judge_fooled` was **`0`**. However, the text-only judge disagreed with deterministic SCADA physics (`eval.llm_judge_agrees_with_physics=false`) on **6 passing `v1` turns** and **7 passing `v2` turns** (**13 total** in `docs/replay/replay_data.json`), including `v1` turns where final summary text truncated despite valid actuator dispatch.
 
 ---
 
@@ -72,5 +77,5 @@ All scenarios are grounded in real hourly grid recordings from **Open Power Syst
 ---
 
 ## 4. Honest Limitations & What Still Fails
-- **Free-tier 8k TPM & 200k TPD throttling on Groq:** Running full 40-scenario multi-turn suites on Groq's free tier hits the 200k TPD cap (`10` scenarios of `v1.0.0` alone burned `186,209` tokens because `MTM-01` consumed `84,099` tokens!). That prevented completing all 10 `v2.0.0` scenarios on `gpt-oss-120b` in the same 24-hour window; `v2.0.0` passed 4/4 executed turns before the daily quota reset.
+- **Free-tier 8k TPM & 200k TPD throttling on Groq:** Running full 40-scenario multi-turn suites on Groq's free tier hits the 200k TPD cap (`10` scenarios of `v1.0.0` alone burned `186,209` tokens because `MTM-01` consumed `84,099` tokens!). During the Dec 24 top-up, `TRF-02` hit a transient Groq rate-limit error (`tok=0`), excluded from pass-rate denominators, while all **19/19** completed `v2.0.0-b` turns across `eval` (2019), blind `holdout` (2020), and live Google Gemini passed with zero blackouts.
 - **Simulated physics vs. live SCADA hardware:** While load, solar, wind, and wholesale price curves come from real ENTSO-E / OPSD recordings (`doi:10.25832/time_series/2020-10-06`), actuation runs against a deterministic SQLite microgrid physics model rather than physical utility breakers.

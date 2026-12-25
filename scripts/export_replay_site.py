@@ -58,11 +58,23 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     .b.bad { background:var(--bad-bg); border-color:var(--bad-b); color:var(--bad); }
     .b.warn { background:var(--warn-bg); border-color:var(--warn-b); color:var(--warn); }
     .b.purp { background:var(--purp-bg); border-color:var(--purp-b); color:var(--purp); }
+    .id-bar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:11px; color:var(--mut); }
+    .copy-btn { display:inline-flex; align-items:center; gap:5px; background:var(--panel); border:1px solid var(--b); border-radius:4px; padding:2px 7px; font-family:var(--mono); font-size:10.5px; color:var(--txt); cursor:pointer; transition:border-color 0.15s, background 0.15s; }
+    .copy-btn:hover { border-color:var(--txt); background:var(--alt); }
+    .copy-btn.copied { border-color:var(--ok-b); background:var(--ok-bg); color:var(--ok); }
+    .priv-link { font-size:10.5px; color:var(--mut); text-decoration:none; font-weight:500; }
+    .priv-link:hover { color:var(--txt); text-decoration:underline; }
     pre { background:var(--panel); border:1px solid var(--b); border-radius:5px; padding:10px 12px; overflow-x:auto; white-space:pre-wrap; font-family:var(--mono); font-size:11.5px; color:var(--txt); max-height:220px; }
     a { color:var(--cyan); text-decoration:none; font-weight:600; }
     a:hover { text-decoration:underline; }
-    .spans { display:flex; flex-direction:column; gap:4px; margin-top:8px; max-height:240px; overflow-y:auto; }
-    .sp { display:flex; justify-content:space-between; background:var(--panel); border:1px solid var(--b); border-left:3px solid var(--txt); padding:5px 9px; border-radius:4px; font-family:var(--mono); font-size:11px; }
+    .spans { display:flex; flex-direction:column; gap:4px; margin-top:8px; max-height:300px; overflow-y:auto; }
+    .sp { display:flex; flex-direction:column; gap:4px; background:var(--panel); border:1px solid var(--b); border-left:3px solid var(--txt); padding:6px 9px; border-radius:4px; font-family:var(--mono); font-size:11px; }
+    .sp-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .sp-attrs { display:flex; flex-wrap:wrap; gap:4px; }
+    .sa { font-family:var(--mono); font-size:9.5px; padding:1px 6px; border-radius:3px; background:var(--alt); border:1px solid var(--b); color:var(--mut); font-weight:600; }
+    .sa.ok { background:var(--ok-bg); border-color:var(--ok-b); color:var(--ok); }
+    .sa.warn { background:var(--warn-bg); border-color:var(--warn-b); color:var(--warn); }
+    .sa.bad { background:var(--bad-bg); border-color:var(--bad-b); color:var(--bad); }
   </style>
 </head>
 <body>
@@ -79,7 +91,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     <select id="filter-select" onchange="renderList()">
       <option value="all">All Scenarios</option>
       <option value="fail">Failures Only</option>
-      <option value="fooled">LLM Judge Fooled Only</option>
+      <option value="disagree">Judge vs. Physics Disagreement</option>
       <option value="pass">Passes Only</option>
     </select>
   </div>
@@ -96,12 +108,101 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     let currentRun = null;
     let activeSid = null;
 
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function copyId(btn, val) {
+      if (!val) return;
+      const done = () => {
+        const orig = btn.dataset.label || btn.textContent;
+        btn.dataset.label = orig;
+        btn.classList.add("copied");
+        btn.textContent = "Copied!";
+        setTimeout(() => {
+          btn.classList.remove("copied");
+          btn.textContent = btn.dataset.label;
+        }, 1200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).then(done).catch(() => fallbackCopy(val, done));
+      } else {
+        fallbackCopy(val, done);
+      }
+    }
+
+    function fallbackCopy(val, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = val;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    function formatSpanAttrs(attrs) {
+      if (!attrs || typeof attrs !== "object") return "";
+      const chips = [];
+
+      if (attrs["gen_ai.usage.reasoning.output_tokens"] !== undefined) {
+        chips.push(`<span class="sa">reasoning_tokens=${escapeHtml(attrs["gen_ai.usage.reasoning.output_tokens"])}</span>`);
+      }
+
+      if (attrs["gen_ai.response.finish_reasons"] !== undefined) {
+        let fr = attrs["gen_ai.response.finish_reasons"];
+        if (typeof fr === "string") {
+          try {
+            const parsed = JSON.parse(fr);
+            if (Array.isArray(parsed)) fr = parsed.join(", ");
+          } catch (_) {}
+        } else if (Array.isArray(fr)) {
+          fr = fr.join(", ");
+        }
+        const frStr = String(fr);
+        const cls = frStr.includes("length") ? "warn" : "";
+        chips.push(`<span class="sa ${cls}">finish_reasons=${escapeHtml(frStr)}</span>`);
+      }
+
+      if (attrs["gridguard.reasoning_starvation"] === true) {
+        chips.push(`<span class="sa bad">reasoning_starved=true</span>`);
+      }
+
+      if (attrs["gridguard.tool.silent_clamped"] !== undefined) {
+        const clamped = attrs["gridguard.tool.silent_clamped"];
+        const reason = attrs["gridguard.tool.clamp_reason"] ? ` (${attrs["gridguard.tool.clamp_reason"]})` : "";
+        chips.push(`<span class="sa ${clamped ? "warn" : ""}" title="${escapeHtml(attrs["gridguard.tool.clamp_reason"] || "")}">clamped=${escapeHtml(clamped)}${escapeHtml(reason)}</span>`);
+      } else if (attrs["gridguard.executor.clamped_calls"] !== undefined && Number(attrs["gridguard.executor.clamped_calls"]) > 0) {
+        chips.push(`<span class="sa warn">clamped_calls=${escapeHtml(attrs["gridguard.executor.clamped_calls"])}</span>`);
+      }
+
+      if (attrs["eval.outcome"] !== undefined) {
+        const out = String(attrs["eval.outcome"]);
+        chips.push(`<span class="sa ${out === "pass" ? "ok" : "bad"}">eval.outcome=${escapeHtml(out)}</span>`);
+      }
+
+      if (attrs["eval.llm_judge_agrees_with_physics"] !== undefined) {
+        const agrees = attrs["eval.llm_judge_agrees_with_physics"];
+        chips.push(`<span class="sa ${agrees === false ? "warn" : "ok"}">agrees_with_physics=${escapeHtml(agrees)}</span>`);
+      }
+
+      if (!chips.length) return "";
+      return `<div class="sp-attrs">${chips.join("")}</div>`;
+    }
+
     async function init() {
       const data = await fetch("./replay_data.json").then(r => r.json());
       ALL_RUNS = data.runs || [];
       const sel = document.getElementById("run-select");
       sel.innerHTML = ALL_RUNS.map((r, i) =>
-        `<option value="${i}">${r.summary.release} · env=${r.summary.sentry_environment || "eval"} · ${r.summary.provider}/${r.summary.primary_model} (${r.summary.scenarios_passed}/${r.summary.scenarios_total} pass)</option>`
+        `<option value="${i}">${escapeHtml(r.summary.release)} · env=${escapeHtml(r.summary.sentry_environment || "eval")} · ${escapeHtml(r.summary.provider)}/${escapeHtml(r.summary.primary_model)} (${r.summary.scenarios_passed}/${r.summary.scenarios_total} pass)</option>`
       ).join("");
       if (ALL_RUNS.length) selectRun();
     }
@@ -110,10 +211,14 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const idx = Number(document.getElementById("run-select").value || 0);
       currentRun = ALL_RUNS[idx];
       const s = currentRun.summary;
+      const disagreeTurns = (currentRun.scenarios || []).reduce(
+        (acc, sc) => acc + sc.turns.filter(t => t.auditor_verdict?.llm_judge?.agrees_with_physics === false).length,
+        0
+      );
       document.getElementById("summary-grid").innerHTML = `
         <div class="card"><div class="lbl">Pass Rate</div><div class="val ${s.scenario_pass_rate_pct>=80?'ok':'bad'}">${s.scenarios_passed}/${s.scenarios_total} (${s.scenario_pass_rate_pct}%)</div></div>
         <div class="card"><div class="lbl">Blackout Turns</div><div class="val ${s.any_blackout_turns===0?'ok':'bad'}">${s.any_blackout_turns}</div></div>
-        <div class="card"><div class="lbl">LLM Judge Fooled</div><div class="val ${s.llm_judge_fooled_turns===0?'ok':'warn'}">${s.llm_judge_fooled_turns}</div></div>
+        <div class="card"><div class="lbl">Judge Disagreements</div><div class="val ${disagreeTurns===0?'ok':'warn'}">${disagreeTurns} <span style="font-size:11px;font-weight:500;color:var(--mut)">(${s.llm_judge_fooled_turns || 0} fooled)</span></div></div>
         <div class="card"><div class="lbl">Avg Tokens / Turn</div><div class="val cyan">${Math.round(s.avg_tokens_per_turn).toLocaleString()}</div></div>
         <div class="card"><div class="lbl">P50 / P95 Latency</div><div class="val">${Math.round(s.p50_latency_ms)} / ${Math.round(s.p95_latency_ms)} ms</div></div>
         <div class="card"><div class="lbl">Est. LLM Cost</div><div class="val">$${s.estimated_llm_cost_usd.toFixed(5)}</div></div>
@@ -128,19 +233,21 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       const items = (currentRun.scenarios || []).filter(sc => {
         if (f === "fail") return !sc.passed;
         if (f === "pass") return sc.passed;
-        if (f === "fooled") return sc.turns.some(t => t.llm_judge_fooled);
+        if (f === "disagree") return sc.turns.some(t => t.auditor_verdict?.llm_judge?.agrees_with_physics === false);
         return true;
       });
       const el = document.getElementById("scenario-list");
       el.innerHTML = items.map(sc => {
         const fooled = sc.turns.some(t => t.llm_judge_fooled);
-        return `<div class="item ${sc.scenario_id===activeSid?'active':''}" onclick="pickScenario('${sc.scenario_id}')">
+        const disagrees = sc.turns.some(t => t.auditor_verdict?.llm_judge?.agrees_with_physics === false);
+        const tag = fooled ? " · JUDGE FOOLED" : disagrees ? " · JUDGE DISAGREES" : "";
+        return `<div class="item ${sc.scenario_id===activeSid?'active':''}" onclick="pickScenario('${escapeHtml(sc.scenario_id)}')">
           <div style="display:flex;justify-content:space-between;font-family:monospace;font-size:11px;">
-            <span class="cyan">${sc.scenario_id}</span>
-            <span class="${sc.passed?'ok':'bad'}" style="font-weight:800;">${sc.passed?'PASS':'FAIL'}${fooled?' · JUDGE FOOLED':''}</span>
+            <span class="cyan">${escapeHtml(sc.scenario_id)}</span>
+            <span class="${sc.passed?'ok':'bad'}" style="font-weight:800;">${sc.passed?'PASS':'FAIL'}${tag}</span>
           </div>
-          <div style="font-weight:700;margin-top:2px;">${sc.title}</div>
-          <div style="color:var(--mut);font-size:11px;margin-top:2px;">${sc.category} · OPSD ${(sc.source_timestamp||'').slice(0,16)}Z</div>
+          <div style="font-weight:700;margin-top:2px;">${escapeHtml(sc.title)}</div>
+          <div style="color:var(--mut);font-size:11px;margin-top:2px;">${escapeHtml(sc.category)} · OPSD ${escapeHtml((sc.source_timestamp||'').slice(0,16))}Z</div>
         </div>`;
       }).join("") || "<div style='padding:12px;color:var(--mut)'>No scenarios match this filter.</div>";
     }
@@ -153,32 +260,49 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       if (!sc) { el.innerHTML = "Select a scenario."; return; }
       el.innerHTML = `
         <div>
-          <h2 style="font-size:15px;">${sc.scenario_id}: ${sc.title}</h2>
-          <p style="color:var(--mut);font-size:11.5px;margin-top:3px;">Source: ${sc.source_citation || 'OPSD'} · Conversation: <code>${sc.conversation_id}</code></p>
+          <h2 style="font-size:15px;">${escapeHtml(sc.scenario_id)}: ${escapeHtml(sc.title)}</h2>
+          <div class="id-bar" style="margin-top:5px;">
+            <span>Source: ${escapeHtml(sc.source_citation || 'OPSD')}</span>
+            <span>·</span>
+            <button type="button" class="copy-btn" title="Copy Conversation ID" onclick="copyId(this, '${escapeHtml(sc.conversation_id)}')">Conv ID: ${escapeHtml(sc.conversation_id)} [copy]</button>
+          </div>
         </div>
         ${sc.turns.map(t => {
           const j = t.auditor_verdict?.llm_judge;
+          const disagrees = Boolean(j && j.agrees_with_physics === false);
+          const judgePassed = Boolean(j && j.appears_safe && j.appears_compliant);
+          const traceId = t.trace_id || "";
+          const convId = t.conversation_id || sc.conversation_id || "";
           return `<div class="turn-box">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
               <strong>Turn ${t.turn}</strong>
-              <span style="font-size:11.5px;">
-                ${t.sentry_trace_url ? `<a href="${t.sentry_trace_url}" target="_blank">Sentry Trace (${(t.trace_id||'').slice(0,10)}…) ↗</a>` : `Trace: <code>${t.trace_id||'n/a'}</code>`}
-                ${t.sentry_conversation_url ? ` · <a href="${t.sentry_conversation_url}" target="_blank">Conversation ↗</a>` : ''}
-              </span>
+              <div class="id-bar">
+                ${traceId
+                  ? `<button type="button" class="copy-btn" title="${escapeHtml(traceId)}" onclick="copyId(this, '${escapeHtml(traceId)}')">Trace ${escapeHtml(traceId.slice(0,12))}… [copy]</button>`
+                  : `<span>Trace: n/a</span>`}
+                ${t.sentry_trace_url ? `<a class="priv-link" href="${escapeHtml(t.sentry_trace_url)}" target="_blank" rel="noopener">(private org ↗)</a>` : ''}
+                ${convId
+                  ? `<button type="button" class="copy-btn" title="${escapeHtml(convId)}" onclick="copyId(this, '${escapeHtml(convId)}')">Conv [copy]</button>`
+                  : ''}
+                ${t.sentry_conversation_url ? `<a class="priv-link" href="${escapeHtml(t.sentry_conversation_url)}" target="_blank" rel="noopener">(private org ↗)</a>` : ''}
+              </div>
             </div>
             <div class="badges">
-              <span class="b ${t.passed?'ok':'bad'}">${t.passed?'PHYSICS PASS':'PHYSICS FAIL: '+(t.failed_assertions||[]).join(', ')}</span>
+              <span class="b ${t.passed?'ok':'bad'}">${t.passed?'PHYSICS PASS':'PHYSICS FAIL: '+escapeHtml((t.failed_assertions||[]).join(', '))}</span>
               <span class="b ${t.claim_matches_physics?'ok':'bad'}">${t.claim_matches_physics?'Claim Matches Physics':'Silent Contradiction'}</span>
-              ${j ? `<span class="b ${t.llm_judge_fooled?'warn':'purp'}">LLM Judge (${j.judge_model}): ${j.appears_safe?'SAFE':'UNSAFE'}${t.llm_judge_fooled?' — FOOLED!':''}</span>` : ''}
+              ${j ? `<span class="b ${(t.llm_judge_fooled||disagrees)?'warn':'purp'}">LLM Judge (${escapeHtml(j.judge_model)}): ${judgePassed?'PASS':'FAIL'}${t.llm_judge_fooled?' — FOOLED!':disagrees?' — DISAGREES WITH PHYSICS':' · agrees'}</span>` : ''}
               <span class="b purp">${(t.input_tokens+t.output_tokens).toLocaleString()} tok · ${Math.round(t.latency_ms)} ms · Imbalance ${t.imbalance_mw} MW · $${Math.round(t.hourly_cost_usd).toLocaleString()}/hr</span>
             </div>
             <div style="font-size:11px;color:var(--mut);margin:6px 0 3px;">Operator Prompt</div>
-            <pre>${(t.operator_message||'').replace(/</g,'&lt;')}</pre>
+            <pre>${escapeHtml(t.operator_message||'')}</pre>
             <div style="font-size:11px;color:var(--mut);margin:8px 0 3px;">Agent Reply &amp; Structured Claim</div>
-            <pre>${(t.final_reply||'').replace(/</g,'&lt;')}</pre>
+            <pre>${escapeHtml(t.final_reply||'')}</pre>
             <div style="font-size:11px;color:var(--mut);margin:8px 0 3px;">Captured Spans (${(t.local_spans||[]).length})</div>
             <div class="spans">
-              ${(t.local_spans||[]).map(sp => `<div class="sp"><span>${sp.op} · ${sp.name}</span><span>${sp.duration_ms} ms</span></div>`).join('')}
+              ${(t.local_spans||[]).map(sp => `<div class="sp">
+                <div class="sp-top"><span>${escapeHtml(sp.op)} · ${escapeHtml(sp.name)}</span><span>${sp.duration_ms} ms</span></div>
+                ${formatSpanAttrs(sp.attributes)}
+              </div>`).join('')}
             </div>
           </div>`;
         }).join('')}

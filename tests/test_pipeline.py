@@ -49,7 +49,9 @@ def test_full_multiturn_pipeline_and_sentry_span_hierarchy(tmp_path: Path):
         assert "gen_ai.decide" in ops1
         assert res1.tool_calls_count >= 2
         assert res1.llm_calls_count >= 3
-        assert res1.auditor_verdict["grid_safe"] is True
+        assert res1.auditor_verdict["grid_safe"] is False
+        assert res1.reasoning_starvations >= 1
+        assert res1.auditor_verdict["silent_contradiction"] is True
 
         # Turn 2 (exogenous crisis mutation — Inverter B trip!)
         res2 = await orch.run_turn(
@@ -66,6 +68,7 @@ def test_full_multiturn_pipeline_and_sentry_span_hierarchy(tmp_path: Path):
         assert res2.handoff_constraints_carried == res2.handoff_constraints_total
         assert res2.post_state["tick"] == 2
         assert res2.auditor_verdict["grid_safe"] is True
+        assert res2.reasoning_starvations == 0
         # Dual gen_ai.decide spans (deterministic physics verifier + LLM judge)
         decide_spans = [s for s in res2.local_spans if s["op"] == "gen_ai.decide"]
         assert len(decide_spans) == 2

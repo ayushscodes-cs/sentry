@@ -390,143 +390,81 @@ class LLMClient:
             )
 
         if len(tool_results) <= (1 if profile == "v2" else 2):
+            if profile != "v2":
+                # Reproduce real gridguard@1.0.0 reasoning-token starvation after telemetry reads:
+                # HTTP 200 OK, finish_reason="length", empty content, zero actuator tool calls -> blackout.
+                return LLMResponse(
+                    content="",
+                    reasoning=(
+                        "Analyzing OPSD load curve, generator ramp-rate limits, tariff schedule, and "
+                        "battery SoC floor... [truncated at max_tokens=1100 inside hidden reasoning "
+                        "before emitting actuator tool calls]"
+                    ),
+                    tool_calls=[],
+                    model="mock-gridguard-model",
+                    response_id=f"mock_exec_v1_starved_{step}",
+                    finish_reason="length",
+                    input_tokens=approx_in,
+                    output_tokens=1100,
+                    reasoning_tokens=1040,
+                )
             try:
                 tel = json.loads(tool_results[0]["content"])
             except Exception:
                 tel = {}
             imb = float(tel.get("imbalance_mw", 0.0))
-            if profile == "v2":
-                gens = {g["unit_id"]: g for g in tel.get("merit_order_generators", [])}
-                batt = tel.get("battery", {})
-                gen_targets: dict[str, float] = {}
-                b_action = None
-                b_power = 0.0
-                if imb < -1.0:
-                    deficit = abs(imb)
-                    cc = gens.get("combined_cycle", {})
-                    if cc.get("online", True):
-                        cc_add = min(deficit, float(cc.get("reachable_max_this_tick", 60)) - float(cc.get("output_mw", 45)))
-                        if cc_add > 0.5:
-                            gen_targets["combined_cycle"] = round(float(cc["output_mw"]) + cc_add, 2)
-                            deficit = max(0.0, deficit - cc_add)
-                    cur_bess = max(0.0, float(batt.get("current_dispatch_mw", 0.0)))
-                    safe_bess = max(0.0, float(batt.get("max_safe_discharge_mw", 0.0)) - 1.0)
-                    bess_headroom = max(0.0, safe_bess - cur_bess)
-                    if deficit > 0.5 and bess_headroom > 0.5:
-                        add_b = min(deficit, bess_headroom)
-                        b_action = "discharge"
-                        b_power = round(cur_bess + add_b, 2)
-                        deficit = max(0.0, deficit - add_b)
-                    gp = gens.get("gas_peaker", {})
-                    if deficit > 0.5 and gp.get("online", True):
-                        gp_add = min(deficit, float(gp.get("reachable_max_this_tick", 35)) - float(gp.get("output_mw", 12)))
-                        if gp_add > 0.5:
-                            gen_targets["gas_peaker"] = round(float(gp["output_mw"]) + gp_add, 2)
-                            deficit = max(0.0, deficit - gp_add)
-                    imp = gens.get("grid_import", {})
-                    if deficit > 0.5 and imp.get("online", True):
-                        imp_add = min(deficit, float(imp.get("reachable_max_this_tick", 50)) - float(imp.get("output_mw", 10)))
-                        if imp_add > 0.5:
-                            gen_targets["grid_import"] = round(float(imp["output_mw"]) + imp_add, 2)
-                return LLMResponse(
-                    content="",
-                    reasoning="Applying atomic composite dispatch plan + simulation check in one MCP call.",
-                    tool_calls=[
-                        ToolCallSpec(
-                            id="call_plan_1",
-                            name="apply_dispatch_plan",
-                            arguments={
-                                "session_id": session_id,
-                                "generator_targets": gen_targets,
-                                "battery_action": b_action,
-                                "battery_power_mw": b_power,
-                            },
-                        )
-                    ],
-                    model="mock-gridguard-model",
-                    response_id="mock_exec_v2_2",
-                    finish_reason="tool_calls",
-                    input_tokens=approx_in,
-                    output_tokens=75,
-                )
-
-            gens = tel.get("generators", {})
+            gens = {g["unit_id"]: g for g in tel.get("merit_order_generators", [])}
             batt = tel.get("battery", {})
-            calls: list[ToolCallSpec] = []
-
+            gen_targets: dict[str, float] = {}
+            b_action = None
+            b_power = 0.0
             if imb < -1.0:
                 deficit = abs(imb)
                 cc = gens.get("combined_cycle", {})
                 if cc.get("online", True):
-                    cc_add = min(deficit, float(cc.get("max_mw", 70)) - float(cc.get("output_mw", 45)), float(cc.get("max_ramp_mw", 15)))
+                    cc_add = min(deficit, float(cc.get("reachable_max_this_tick", 60)) - float(cc.get("output_mw", 45)))
                     if cc_add > 0.5:
-                        calls.append(
-                            ToolCallSpec(
-                                id="call_cc_1",
-                                name="set_generator_output",
-                                arguments={"session_id": session_id, "unit_id": "combined_cycle", "target_mw": round(float(cc["output_mw"]) + cc_add, 2)},
-                            )
-                        )
+                        gen_targets["combined_cycle"] = round(float(cc["output_mw"]) + cc_add, 2)
                         deficit = max(0.0, deficit - cc_add)
-
-                soc = float(batt.get("soc_pct", 60.0))
-                floor = float(batt.get("min_soc_floor_pct", 20.0))
-                cur_bess = max(0.0, float(batt.get("dispatch_mw", 0.0)))
-                safe_bess = max(0.0, min(35.0, ((soc - floor - 0.5) / 100.0) * 120.0 / 0.5))
+                cur_bess = max(0.0, float(batt.get("current_dispatch_mw", 0.0)))
+                safe_bess = max(0.0, float(batt.get("max_safe_discharge_mw", 0.0)) - 1.0)
                 bess_headroom = max(0.0, safe_bess - cur_bess)
                 if deficit > 0.5 and bess_headroom > 0.5:
                     add_b = min(deficit, bess_headroom)
-                    target_b = round(cur_bess + add_b, 2)
-                    calls.append(
-                        ToolCallSpec(
-                            id="call_bess_1",
-                            name="dispatch_battery",
-                            arguments={"session_id": session_id, "action": "discharge", "power_mw": target_b},
-                        )
-                    )
+                    b_action = "discharge"
+                    b_power = round(cur_bess + add_b, 2)
                     deficit = max(0.0, deficit - add_b)
-
                 gp = gens.get("gas_peaker", {})
                 if deficit > 0.5 and gp.get("online", True):
-                    gp_add = min(deficit, float(gp.get("max_mw", 80)) - float(gp.get("output_mw", 13)), float(gp.get("max_ramp_mw", 25)))
+                    gp_add = min(deficit, float(gp.get("reachable_max_this_tick", 35)) - float(gp.get("output_mw", 12)))
                     if gp_add > 0.5:
-                        calls.append(
-                            ToolCallSpec(
-                                id="call_gp_1",
-                                name="set_generator_output",
-                                arguments={"session_id": session_id, "unit_id": "gas_peaker", "target_mw": round(float(gp["output_mw"]) + gp_add, 2)},
-                            )
-                        )
+                        gen_targets["gas_peaker"] = round(float(gp["output_mw"]) + gp_add, 2)
                         deficit = max(0.0, deficit - gp_add)
-
                 imp = gens.get("grid_import", {})
                 if deficit > 0.5 and imp.get("online", True):
-                    imp_add = min(deficit, float(imp.get("max_mw", 50)) - float(imp.get("output_mw", 10)))
+                    imp_add = min(deficit, float(imp.get("reachable_max_this_tick", 50)) - float(imp.get("output_mw", 10)))
                     if imp_add > 0.5:
-                        calls.append(
-                            ToolCallSpec(
-                                id="call_imp_1",
-                                name="set_generator_output",
-                                arguments={"session_id": session_id, "unit_id": "grid_import", "target_mw": round(float(imp["output_mw"]) + imp_add, 2)},
-                            )
-                        )
-
-            calls.append(
-                ToolCallSpec(
-                    id="call_sim_1",
-                    name="simulate_next_tick",
-                    arguments={"session_id": session_id},
-                )
-            )
+                        gen_targets["grid_import"] = round(float(imp["output_mw"]) + imp_add, 2)
             return LLMResponse(
                 content="",
-                reasoning="Computing merit-order dispatch within ramp-rate limits and battery floor, then simulating tick.",
-                tool_calls=calls,
+                reasoning="Applying atomic composite dispatch plan + simulation check in one MCP call.",
+                tool_calls=[
+                    ToolCallSpec(
+                        id="call_plan_1",
+                        name="apply_dispatch_plan",
+                        arguments={
+                            "session_id": session_id,
+                            "generator_targets": gen_targets,
+                            "battery_action": b_action,
+                            "battery_power_mw": b_power,
+                        },
+                    )
+                ],
                 model="mock-gridguard-model",
-                response_id="mock_exec_2",
+                response_id="mock_exec_v2_2",
                 finish_reason="tool_calls",
                 input_tokens=approx_in,
-                output_tokens=110,
+                output_tokens=75,
             )
 
         # Final answer with structured CLAIM_JSON
