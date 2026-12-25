@@ -68,14 +68,18 @@ const EditorialWindow: React.FC<{
   badgeColor?: string;
   cropTopPct?: number;
   cropBottomPct?: number;
+  aspectRatio?: string;
+  maxHeight?: number;
   darkChrome?: boolean;
   children: React.ReactNode;
 }> = ({
   url,
   badge,
   badgeColor = C.ok,
-  cropTopPct = 13.5,
-  cropBottomPct = 7.5,
+  cropTopPct = 0,
+  cropBottomPct = 0,
+  aspectRatio = "16 / 10",
+  maxHeight,
   darkChrome = false,
   children,
 }) => {
@@ -153,9 +157,10 @@ const EditorialWindow: React.FC<{
         style={{
           position: "relative",
           width: "100%",
-          aspectRatio: "16 / 8.3",
+          aspectRatio: maxHeight ? undefined : aspectRatio,
+          height: maxHeight,
           overflow: "hidden",
-          backgroundColor: darkChrome ? "#14131A" : C.canvas,
+          backgroundColor: darkChrome ? "#1A1721" : C.canvas,
         }}
       >
         <div
@@ -221,7 +226,7 @@ const ChromeFrame: React.FC<{
   children: React.ReactNode;
 }> = ({ chapterLabel, cues, sceneIndex, children }) => {
   const frame = useCurrentFrame();
-  const fade = interpolate(frame, [0, 10], [0, 1], { extrapolateRight: "clamp" });
+  const bodyFade = interpolate(frame, [0, 6], [0.92, 1], { extrapolateRight: "clamp" });
 
   return (
     <AbsoluteFill
@@ -232,7 +237,7 @@ const ChromeFrame: React.FC<{
         padding: "36px 56px 98px",
         display: "flex",
         flexDirection: "column",
-        opacity: fade,
+        opacity: 1,
       }}
     >
       {/* Top editorial bar */}
@@ -278,7 +283,7 @@ const ChromeFrame: React.FC<{
       </div>
 
       {/* Scene body */}
-      <div style={{ flex: 1, display: "flex", minHeight: 0 }}>{children}</div>
+      <div style={{ flex: 1, display: "flex", minHeight: 0, opacity: bodyFade }}>{children}</div>
 
       {/* Live phrase-synced captions */}
       <SyncedCaptionBar cues={cues} />
@@ -340,10 +345,10 @@ const Scene1Hook: React.FC = () => {
       </div>
 
       <div style={{ flex: 1, transform: `scale(${interpolate(pop, [0, 1], [0.97, 1])})` }}>
-        <EditorialWindow url="gridguard-control-room.onrender.com" badge="LIVE" cropTopPct={13.5} cropBottomPct={7.5}>
+        <EditorialWindow url="gridguard-control-room.onrender.com" badge="LIVE" cropTopPct={0} cropBottomPct={0} aspectRatio="16 / 10">
           <Img
-            src={staticFile("render_live_control_room.png")}
-            style={{ width: "100%", height: "100%", objectFit: "fill" }}
+            src={staticFile("control_room_v1_blackout.png")}
+            style={{ width: "100%", height: "100%", objectFit: "contain" }}
           />
         </EditorialWindow>
       </div>
@@ -394,16 +399,17 @@ const Scene2Arch: React.FC = () => {
 
       <div style={{ flex: 1 }}>
         <EditorialWindow
-          url="ayush-h1.sentry.io/explore/traces/trace/1ba3c633cc9b/"
+          url="ayush-h1.sentry.io/explore/traces/trace/34e24b559d4e/"
           badge="V2.0.0"
           badgeColor="#34D399"
           darkChrome
-          cropTopPct={13.5}
-          cropBottomPct={7.5}
+          cropTopPct={0}
+          cropBottomPct={0}
+          maxHeight={760}
         >
           <Img
-            src={staticFile("sentry_v2_cross_process.jpg")}
-            style={{ width: "100%", height: "100%", objectFit: "fill" }}
+            src={staticFile("sentry_v2_clean_waterfall.png")}
+            style={{ width: "100%", height: "100%", objectFit: "contain", backgroundColor: "#1A1721" }}
           />
         </EditorialWindow>
       </div>
@@ -420,12 +426,13 @@ const Scene3V1Bug: React.FC = () => {
           badge="V1 FAIL"
           badgeColor="#F87171"
           darkChrome
-          cropTopPct={13.5}
-          cropBottomPct={7.5}
+          cropTopPct={0}
+          cropBottomPct={0}
+          aspectRatio="16 / 10"
         >
           <Img
-            src={staticFile("sentry_v1_starvation.jpg")}
-            style={{ width: "100%", height: "100%", objectFit: "fill" }}
+            src={staticFile("sentry_v1_starvation.png")}
+            style={{ width: "100%", height: "100%", objectFit: "contain", backgroundColor: "#1A1721" }}
           />
         </EditorialWindow>
       </div>
@@ -469,7 +476,7 @@ const Scene4Regression: React.FC = () => {
   const rows = [
     ["v1.0.0 Baseline", "35.0%", "13", "11,109", "Reasoning starvation + silent blackouts"],
     ["v2.0.0-a (First Fix)", "75.0%", "0", "16,863 (+2.8x)", "HONEST REGRESSION: atomic tool staircase + budget fail"],
-    ["v2.0.0-b (Composite MCP)", "100%", "0", "9,642 (-43%)", "Composite MCP tools + budget gate + reasoning cap"],
+    ["v2.0.0-b (Composite MCP)", "100%", "0", "9,644 (-43%)", "Composite MCP tools + budget gate + reasoning cap"],
   ];
 
   return (
@@ -546,7 +553,7 @@ const Scene4Regression: React.FC = () => {
         >
           <div style={{ fontFamily: C.mono, fontSize: 12, color: C.muted }}>SAME-SCENARIO DELTA · MTM-01 (TURNS 1–2)</div>
           <div style={{ fontSize: 27, fontWeight: 800, color: C.ok, marginTop: 4 }}>
-            -74.6% Tokens · 4.6x Faster · 14 → 4 MCP Calls
+            -74.9% Tokens · 4.6x Faster · 14 → 4 MCP Calls
           </div>
         </div>
         <div
@@ -576,10 +583,10 @@ const Scene5LiveDemo: React.FC = () => {
   return (
     <div style={{ display: "flex", gap: 24, width: "100%", alignItems: "center" }}>
       <div style={{ flex: 1 }}>
-        <EditorialWindow url="gridguard-control-room.onrender.com" badge="LIVE" cropTopPct={13.5} cropBottomPct={7.5}>
-          <Img
-            src={staticFile("render_live_control_room.png")}
-            style={{ width: "100%", height: "100%", objectFit: "fill", transform: `scale(${zoomA})` }}
+        <EditorialWindow url="gridguard-control-room.onrender.com" badge="V2 FIXED" cropTopPct={0} cropBottomPct={0} aspectRatio="16 / 10">
+          <OffthreadVideo
+            src={staticFile("control_room_beat2.mp4")}
+            style={{ width: "100%", height: "100%", objectFit: "contain", backgroundColor: C.canvas, transform: `scale(${zoomA})` }}
           />
         </EditorialWindow>
       </div>
@@ -589,12 +596,13 @@ const Scene5LiveDemo: React.FC = () => {
           url="ayushscodes-cs.github.io/sentry/replay/"
           badge="REPLAY"
           badgeColor={C.accent}
-          cropTopPct={13.5}
-          cropBottomPct={7.5}
+          cropTopPct={0}
+          cropBottomPct={0}
+          aspectRatio="16 / 10"
         >
           <Img
             src={staticFile("replay_editorial.png")}
-            style={{ width: "100%", height: "100%", objectFit: "fill", transform: `scale(${zoomB})` }}
+            style={{ width: "100%", height: "100%", objectFit: "contain", transform: `scale(${zoomB})` }}
           />
         </EditorialWindow>
       </div>
@@ -605,7 +613,7 @@ const Scene5LiveDemo: React.FC = () => {
 const Scene6Results: React.FC = () => {
   const kpis = [
     ["19/19", "100% Pass on v2.0.0-b (Eval, 2020 Holdout & Gemini)", C.ok],
-    ["-74.6%", "Multi-Turn Token Reduction (MTM-01)", C.accent],
+    ["-74.9%", "Multi-Turn Token Reduction (MTM-01)", C.accent],
     ["4.6x", "Faster End-to-End Dispatch Latency", C.text],
     ["0", "Blackouts & Silent Contradictions in v2.0.0-b", C.ok],
   ];
@@ -753,7 +761,7 @@ export const GridGuardCover: React.FC = () => {
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, marginTop: 4 }}>
             {[
               ["92% → 0%", "STARVATION", C.bad],
-              ["-74.6%", "TOKENS", C.accent],
+              ["-74.9%", "TOKENS", C.accent],
               ["19 / 19", "V2 PASS", C.ok],
             ].map(([val, lbl, col]) => (
               <div
@@ -775,10 +783,10 @@ export const GridGuardCover: React.FC = () => {
         </div>
 
         <div style={{ flex: 1 }}>
-          <EditorialWindow url="gridguard-control-room.onrender.com" badge="LIVE" cropTopPct={13.5} cropBottomPct={7.5}>
+          <EditorialWindow url="gridguard-control-room.onrender.com" badge="LIVE" cropTopPct={0} cropBottomPct={0} aspectRatio="16 / 10">
             <Img
-              src={staticFile("render_live_control_room.png")}
-              style={{ width: "100%", height: "100%", objectFit: "fill" }}
+              src={staticFile("control_room_v1_blackout.png")}
+              style={{ width: "100%", height: "100%", objectFit: "contain" }}
             />
           </EditorialWindow>
         </div>

@@ -73,7 +73,7 @@
         {
           "start_sec": 19.99,
           "end_sec": 22.947,
-          "text": "gen_ai . decide verification spans"
+          "text": "gen_ai.decide verification spans"
         }
       ]
     },
@@ -123,13 +123,13 @@
       "cues": [
         {
           "start_sec": 0.1,
-          "end_sec": 1.951,
-          "text": "Our first fix v2 ."
+          "end_sec": 2.45,
+          "text": "Our first fix, v2.0.0-a,"
         },
         {
-          "start_sec": 1.963,
+          "start_sec": 2.46,
           "end_sec": 6.494,
-          "text": "0 . 0-a eliminated blackouts but Sentry's token telemetry"
+          "text": "eliminated blackouts, but Sentry's token telemetry"
         },
         {
           "start_sec": 6.506,
@@ -138,18 +138,18 @@
         },
         {
           "start_sec": 10.461,
-          "end_sec": 11.963,
-          "text": "token usage by 2 ."
+          "end_sec": 12.35,
+          "text": "token usage by 2.8x"
         },
         {
-          "start_sec": 11.975,
+          "start_sec": 12.36,
           "end_sec": 15.326,
-          "text": "8x and still violated hourly tariff caps So in"
+          "text": "and still violated hourly tariff caps. So in"
         },
         {
           "start_sec": 15.338,
           "end_sec": 18.944,
-          "text": "v2 . 0 . 0-b we shipped composite MCP"
+          "text": "v2.0.0-b we shipped composite MCP"
         },
         {
           "start_sec": 18.956,
@@ -220,7 +220,7 @@
         {
           "start_sec": 15.399,
           "end_sec": 19.185,
-          "text": "by 4 . 6x and eliminated silent contradictions all"
+          "text": "by 4.6x and eliminated silent contradictions, all"
         },
         {
           "start_sec": 19.197,

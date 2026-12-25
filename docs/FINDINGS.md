@@ -15,7 +15,7 @@ All scenarios are grounded in real hourly grid recordings from **Open Power Syst
 | **`gridguard@1.0.0`** (Honest baseline) | `openai/gpt-oss-120b` (Groq) | 20 | **7 / 20 (35.0%)** | 13 | 10 | 15 | 1 | 11,109 | **76.3%** *(92.0% in 10-sc eval)* | 55,808 |
 | **`gridguard@1.0.0`** (Honest baseline) | `qwen/qwen3.8-27b` (Groq) | 5 | **2 / 5 (40.0%)** | 3 | 0 | 0 | 2 | 13,766 | 0.0% | 0 |
 | **`gridguard@2.0.0-a`** (Unbatched fix) | `openai/gpt-oss-120b` (Groq) | 4 | **3 / 4 (75.0%)** | 0 | 1 (`TRF-01`) | 0 | 0 | **16,863** *(+2.8× regression!)* | — | 7,680 |
-| **`gridguard@2.0.0-b`** (Composite MCP · `eval`) | `openai/gpt-oss-120b` (Groq) | 13 | **13 / 13 (100.0%)** | **0** | **0** | **0** | 1 | **9,642** | 48.2% | 24,576 |
+| **`gridguard@2.0.0-b`** (Composite MCP · `eval`) | `openai/gpt-oss-120b` (Groq) | 13 | **13 / 13 (100.0%)** | **0** | **0** | **0** | 1 | **9,644** | 48.2% | 24,576 |
 | **`gridguard@2.0.0-b`** (Composite MCP · 2020 `holdout`) | `openai/gpt-oss-120b` (Groq) | 4 | **4 / 4 (100.0%)** | **0** | **0** | **0** | **0** | **12,194** | 58.1% | 8,192 |
 | **`gridguard@2.0.0-b`** (2020 `holdout`) | `qwen/qwen3.8-27b` (Groq) | 1 | **1 / 1 (100.0%)** | **0** | **0** | **0** | **0** | **10,640** | 55.8% | 2,048 |
 | **`gridguard@2.0.0-b`** (Live Control Room `eval`) | `gemini-3.5-flash` (Google) | 1 | **1 / 1 (100.0%)** | **0** | **0** | **0** | **0** | **10,666** | — | — |
@@ -30,7 +30,7 @@ All scenarios are grounded in real hourly grid recordings from **Open Power Syst
 |---|---|---|---|
 | **`RMP-01`** (`2019-09-30 14:00Z`) | **FAIL** (-42.9 MW blackout, \$40,865/hr, 1 tool, starved) | **PASS** (0.0 MW, \$7,638/hr on Groq; 0.0 MW, \$6,352/hr on Gemini) | Fixed blackout + 54.9% fewer tokens vs unbatched `v2a` (`15,754 → 7,108`) |
 | **`RMP-02`** (`2019-10-12 13:00Z`) | **PASS** (13,945 tok, 76.7s, 3 tools) | **PASS** (**6,662 tok**, **21.9s**, 2 tools) | **-52.2% tokens · 3.5× faster** |
-| **`MTM-01` T1+T2** (`2019-10-14 14:00Z`) | **PASS** (59,247 tok across T1+T2, 278.2s, 14 MCP calls) | **PASS** (**15,054 tok**, **60.7s**, 4 MCP calls) | **-74.6% tokens · 4.6× faster · -71.4% tool calls** |
+| **`MTM-01` T1+T2** (`2019-10-14 14:00Z`) | **PASS** (60,047 dispatch tok across T1+T2: 30,396 + 29,651 excl. judge; 278.2s, 14 MCP calls) | **PASS** (**15,054 tok**, **60.7s**, 4 MCP calls) | **-74.9% tokens · 4.6× faster · -71.4% tool calls** |
 | **`MTM-02` T1–T3** (`2019-10-31 13:00Z`) | **FAIL** (T2 -35.0 MW & T3 -43.1 MW blackouts) | **PASS** (All 3 turns passed, 0 blackouts, 29,780 tok total) | Fixed multi-turn cascade completely |
 | **`TRF-01`** (`2019-11-06 15:00Z`) | **FAIL** (-58.4 MW blackout) / `v2a` FAIL (\$13,691/hr contradiction) | **PASS** (+2.6 MW, \$12,076/hr, 3 tools) | Fixed both blackout AND silent budget contradiction |
 | **`BAT-01` & `BAT-02`** (`2019` Dunkelflaute) | **FAIL** (-70.7 MW & -66.2 MW blackouts, starved) | **PASS** (0.0 MW imbalance on both, 0 blackouts) | Fixed both extreme battery-floor episodes |
@@ -48,7 +48,7 @@ All scenarios are grounded in real hourly grid recordings from **Open Power Syst
 
 ### Finding 2: What Our First Fix Made Worse — The Sequential Tool Staircase (+2.8× Total Tokens)
 - **What happened:** Once reasoning starvation was fixed in `v2.0.0-a`, blackouts dropped to zero—**but total tokens/turn jumped 2.8× (`6,036 → 16,863` on the matched 4-turn smoke slice)**! Inspecting Sentry's `AI Spans` waterfall showed `gpt-oss-120b` invoking atomic MCP tools **one per LLM round-trip** across 6–8 sequential calls, re-sending the entire prompt + schema + growing history every turn and triggering repeated Groq 8k TPM `HTTP 429` stalls (visible as yellow `http.client` retry spans under `gen_ai.chat`).
-- **Fix:** Built two composite MCP tools in `v2.0.0-b` (`get_dispatch_snapshot` and `apply_dispatch_plan`) plus concurrent tool execution (`asyncio.gather`). On `MTM-01` (T1+T2), MCP calls dropped **14 → 4 (-71.4%)**, tokens dropped **59,247 → 15,054 (-74.6%)**, and latency dropped **278.2s → 60.7s (4.6× faster)**.
+- **Fix:** Built two composite MCP tools in `v2.0.0-b` (`get_dispatch_snapshot` and `apply_dispatch_plan`) plus concurrent tool execution (`asyncio.gather`). On `MTM-01` (T1+T2), MCP calls dropped **14 → 4 (-71.4%)**, tokens dropped **60,047 → 15,054 (-74.9%, excluding secondary LLM-judge spans; `61,030 → 16,012` including judge spans)**, and latency dropped **278.2s → 60.7s (4.6× faster)**.
 
 ### Finding 3: Silent Budget Contradiction Caught by `gen_ai.decide`
 - **What happened:** In `v2.0.0-a` trace `bc71e93d8f214876ad485a1cf9d6949c` (`TRF-01`), the agent balanced the grid (`0.0 MW` imbalance) by leaving the \$380/MWh tie-line running and never touching the 68% battery—spending **\$13,691/hr against a \$9,600/hr cap** while reporting success.

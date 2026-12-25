@@ -18,15 +18,16 @@
 
 | Release | Model (Provider) | Turns | Pass Rate | Blackouts | Silent Contradictions | Avg Tokens/Turn | P50 Latency |
 |---|---|---:|---:|---:|---:|---:|---:|
-| **`gridguard@1.0.0`** *(Baseline)* | `openai/gpt-oss-120b` (Groq) | 20 | **35.0%** (7/20) | 13 | 10 | 11,109 | 37.1s |
+| **`gridguard@1.0.0`** *(Baseline)* | `openai/gpt-oss-120b` (Groq) | 20 | **35.0%** (7/20) | 13 | 10 | 11,109 | 34.9s |
 | **`gridguard@1.0.0`** *(Baseline)* | `qwen/qwen3.8-27b` (Groq) | 5 | **40.0%** (2/5) | 3 | 0 | 13,766 | 65.3s |
 | **`gridguard@2.0.0-a`** *(Honest Regression)* | `openai/gpt-oss-120b` (Groq) | 4 | **75.0%** (3/4) | 0 | 1 | **16,863** (+2.8×) | 75.8s |
-| **`gridguard@2.0.0-b`** *(Composite · `eval`)* | `openai/gpt-oss-120b` (Groq) | 13 | **100.0%** (13/13) | **0** | **0** | **9,642** | 37.0s *(4.0s min)* |
-| **`gridguard@2.0.0-b`** *(Blind 2020 `holdout`)* | `openai/gpt-oss-120b` (Groq) | 4 | **100.0%** (4/4) | **0** | **0** | **12,194** | 30.4s *(3.5s min)* |
+| **`gridguard@2.0.0-b`** *(Composite · `eval`)* | `openai/gpt-oss-120b` (Groq) | 13 | **100.0%** (13/13) | **0** | **0** | **9,644** | 37.0s *(4.0s min)* |
+| **`gridguard@2.0.0-b`** *(Blind 2020 `holdout`)* | `openai/gpt-oss-120b` (Groq) | 4 | **100.0%** (4/4) | **0** | **0** | **12,194** | 17.4s *(3.5s min)* |
 | **`gridguard@2.0.0-b`** *(Blind 2020 `holdout`)* | `qwen/qwen3.8-27b` (Groq) | 1 | **100.0%** (1/1) | **0** | **0** | **10,640** | 14.8s |
 | **`gridguard@2.0.0-b`** *(Live Control Room)* | `gemini-3.5-flash` (Google) | 1 | **100.0%** (1/1) | **0** | **0** | **10,666** | 77.0s |
 
-- **Combined `gridguard@2.0.0-b`:** **19 / 19 valid turns PASSED (100.0%)**, **0 blackouts**, **0 silent contradictions**, **0 reasoning starvations**, **-74.6% tokens** and **4.6× faster** on `MTM-01`.
+- **Combined `gridguard@2.0.0-b`:** **19 / 19 valid turns PASSED (100.0%)**, **0 blackouts**, **0 silent contradictions**, **0 reasoning starvations**, **-74.9% tokens** and **4.6× faster** on `MTM-01`.
+- *P50 Latency reports the standard interpolated median (`statistics.median`) across completed turns in each cohort (individual benchmark JSON `summary.p50_latency_ms` fields use upper-middle rank `sorted[n//2]`).*
 
 ---
 

@@ -2,11 +2,12 @@
 title: "My Grid Agent Spent 92% of Its Output Thinking, Called Zero Switches, and Blacked Out the City — With HTTP 200 OK"
 published: false
 tags: devchallenge, sentrychallenge, ai, observability
+cover_image: https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/gridguard_cover.png
 ---
 
 *This is a submission for the [Sentry Agent Tracing Challenge](https://dev.to/challenges/sentry-2026-12-02)*
 
-> **TL;DR:** I built **GridGuard**, a 3-agent city microgrid dispatch system talking to a separate-process Streamable-HTTP MCP SCADA server backed by SQLite, driven by real European grid recordings (OPSD `doi:10.25832/time_series/2020-10-06`). On `gridguard@1.0.0`, `openai/gpt-oss-120b` returned `HTTP 200 OK` with zero exceptions while blacking out **13 of 20 turns** — because **92% of its output tokens went into hidden reasoning**, hitting `finish_reason="length"` before emitting a single actuator tool call. Fixing reasoning starvation eliminated every blackout, **but spiked tokens 2.8×** due to a 6–8 step sequential tool staircase. Re-architecting our MCP server with composite tools (`gridguard@2.0.0-b`) cut `MTM-01` tokens by **74.6%**, latency by **4.6×**, and took completed turns to **100% pass (19/19)** across `eval` (2019), blind chronological `holdout` (2020), and **2 live providers** (Groq + Google Gemini).
+> **TL;DR:** I built **GridGuard**, a 3-agent city microgrid dispatch system talking to a separate-process Streamable-HTTP MCP SCADA server backed by SQLite, driven by real European grid recordings (OPSD `doi:10.25832/time_series/2020-10-06`). On `gridguard@1.0.0`, `openai/gpt-oss-120b` returned `HTTP 200 OK` with zero exceptions while blacking out **13 of 20 turns** — because **92% of its output tokens went into hidden reasoning**, hitting `finish_reason="length"` before emitting a single actuator tool call. Fixing reasoning starvation eliminated every blackout, **but spiked tokens 2.8×** due to a 6–8 step sequential tool staircase. Re-architecting our MCP server with composite tools (`gridguard@2.0.0-b`) cut `MTM-01` tokens by **74.9%**, latency by **4.6×**, and took completed turns to **100% pass (19/19)** across `eval` (2019), blind chronological `holdout` (2020), and **2 live providers** (Groq + Google Gemini).
 
 ---
 
@@ -25,14 +26,13 @@ tags: devchallenge, sentrychallenge, ai, observability
 
 ## Demo
 
-<!-- INSERT YOUTUBE DEMO VIDEO (2:15-2:30 Remotion walkthrough) -->
 {% youtube Lpu84dEcfwo %}
 
 - **Live Control Room (Zero Login):** [https://gridguard-control-room.onrender.com](https://gridguard-control-room.onrender.com) *(Free Render Docker instance — may take ~45–60s on first cold wake; for instant zero-wait inspection, use the Replay Archive below)*
   - **How to Test (30 seconds):** The starting city grid crisis (`58.76 Hz`, `-49.5 MW`, 2 zones in outage) is intentionally identical for both releases for a fair before/after test. Use the **`V1 BUGGY | V2 FIXED`** toggle in the top bar to pick which agent release runs when you click **`RUN TURN 1/3`** (`gridguard@1.0.0` atomic tools + unguarded reasoning vs `gridguard@2.0.0` composite MCP tools + budget gate), switch providers (`Google · gemini-3.5-flash` or `Groq · openai/gpt-oss-120b`), or expand **`FAULT INJECTOR & MEMORY`** on the bottom-left to inject live faults.
 - **Zero-Key Recorded Benchmark Replay (Instant, No Cold Start):** [https://ayushscodes-cs.github.io/sentry/replay/](https://ayushscodes-cs.github.io/sentry/replay/) *(switch between all 11 recorded live runs in the top dropdown to compare `v1.0.0` FAIL traces against `v2.0.0` PASS traces with no API key)*
 
-![GridGuard Live Editorial Control Room](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/control_room_editorial.png)
+![GridGuard Live Editorial Control Room Demo — V1 Buggy Blackout vs. V2 Fixed 60.00 Hz Balance](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/control_room_demo.gif)
 
 ---
 
@@ -102,15 +102,15 @@ gen_ai.invoke_agent  [GridGuard Orchestrator]  (eval.outcome, eval.claim_matches
 
 | Release | Model (Provider) | Turns | Pass Rate | Blackouts | Silent Contradictions | Avg Tokens/Turn | P50 Latency | Est. Cost/Turn |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| `gridguard@1.0.0` | `openai/gpt-oss-120b` (Groq) | 20 | **35.0%** (7/20) | 13 | 10 | 11,109 | 37.1s | $0.0028 |
+| `gridguard@1.0.0` | `openai/gpt-oss-120b` (Groq) | 20 | **35.0%** (7/20) | 13 | 10 | 11,109 | 34.9s | $0.0028 |
 | `gridguard@1.0.0` | `qwen/qwen3.8-27b` (Groq) | 5 | **40.0%** (2/5) | 3 | 0 | 13,766 | 65.3s | $0.0036 |
 | `gridguard@2.0.0-a` *(regression)* | `openai/gpt-oss-120b` (Groq) | 4 | **75.0%** (3/4) | 0 | 1 | **16,863** (+2.8×) | 75.8s | $0.0034 |
-| `gridguard@2.0.0-b` *(composite · eval)* | `openai/gpt-oss-120b` (Groq) | 13 | **100.0%** (13/13) | **0** | **0** | **9,642** | 37.0s *(4.0s min)* | $0.0020 |
-| `gridguard@2.0.0-b` *(2020 holdout)* | `openai/gpt-oss-120b` (Groq) | 4 | **100.0%** (4/4) | **0** | **0** | **12,194** | 30.4s *(3.5s min)* | $0.0026 |
+| `gridguard@2.0.0-b` *(composite · eval)* | `openai/gpt-oss-120b` (Groq) | 13 | **100.0%** (13/13) | **0** | **0** | **9,644** | 37.0s *(4.0s min)* | $0.0020 |
+| `gridguard@2.0.0-b` *(2020 holdout)* | `openai/gpt-oss-120b` (Groq) | 4 | **100.0%** (4/4) | **0** | **0** | **12,194** | 17.4s *(3.5s min)* | $0.0026 |
 | `gridguard@2.0.0-b` *(2020 holdout)* | `qwen/qwen3.8-27b` (Groq) | 1 | **100.0%** (1/1) | **0** | **0** | **10,640** | 14.8s | $0.0030 |
 | `gridguard@2.0.0-b` *(live UI · eval)* | `gemini-3.5-flash` (Google) | 1 | **100.0%** (1/1) | **0** | **0** | **10,666** | 77.0s | $0.0029 |
 
-*Note: `gridguard@2.0.0-a` and `gridguard@2.0.0-b` denote pre-composite vs. composite-tool runs recorded under Sentry release `gridguard@2.0.0`.*
+*Note: `gridguard@2.0.0-a` and `gridguard@2.0.0-b` denote pre-composite vs. composite-tool runs recorded under Sentry release `gridguard@2.0.0`. P50 Latency reports the standard interpolated median (`statistics.median`) across completed turns in each cohort (individual benchmark JSON `summary.p50_latency_ms` fields use upper-middle rank `sorted[n//2]`).*
 
 ### 2. What Went Wrong (Three Real Failures Exposed Only by Traces)
 1. **Reasoning-Token Starvation (Trace `04cdecf5102b4ad8b0f16c23d104a4fb`, `RMP-01`):** `openai/gpt-oss-120b` spent **30,216 of 32,854 output tokens (92.0%)** in hidden chain-of-thought across our 10-scenario OPSD `eval` run. In **13 of 14 turns**, it hit `finish_reason="length"` before emitting a single actuator call — exiting with `HTTP 200 OK`, zero exceptions, and a `-42.9 MW` blackout. Because reasoning starvation returned `content=""`, the orchestrator's fallback string (`resp.content or "Grid dispatch sequence completed."` in `gridguard/agents/orchestrator.py`) turned those empty truncated replies into false-positive operator confirmations across all **10 `v1.0.0` silent contradictions**.
@@ -129,7 +129,7 @@ gen_ai.invoke_agent  [GridGuard Orchestrator]  (eval.outcome, eval.claim_matches
   - **Deterministic constraint backup:** added `_heuristic_constraint_backup()` so numeric standing orders never drop on Turn 1+.
   - **Python `simulate_next_tick` safety gate:** enforced a pre-reply simulation check in `orchestrator.py` whenever the model tries to stop without simulating or while `all_constraints_met` is `false`.
 - **Measured impact on identical OPSD scenarios:**
-  - **`MTM-01` (T1+T2):** `59,247 → 15,054` tokens (**-74.6%**), `278.2s → 60.7s` (**4.6× faster**), `14 → 4` MCP calls.
+  - **`MTM-01` (T1+T2):** `60,047 → 15,054` tokens (**-74.9%**, `T1 30,396 + T2 29,651` dispatch tokens excluding secondary LLM-judge spans; `61,030 → 16,012` including judge spans), `278.2s → 60.7s` (**4.6× faster**), `14 → 4` MCP calls.
   - **`RMP-02`:** `13,945 → 6,662` tokens (**-52.2%**), `76.7s → 21.9s` (**3.5× faster**).
   - **`TRF-01` (`af71f3a18e714351b3915ac270f8c3fa`):** Passed with budget gate enforced (`0` contradictions).
 
@@ -147,7 +147,7 @@ One unified trace across two OS processes — zero `TaskHandle._run_coro` noise 
 ![Clean Cross-Process Streamable-HTTP MCP Trace in Sentry](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_v2_clean_waterfall.png)
 
 ### 2. Failing `v1.0.0` Reasoning-Starvation Trace (`04cdecf5102b4ad8b0f16c23d104a4fb`)
-`gen_ai.chat` burned `1,528 / 1,647` output tokens on hidden reasoning (`finish_reason="length"`), calling zero actuators and causing a `-42.9 MW` city blackout while returning `HTTP 200 OK`:
+The selected Executor `gen_ai.chat` span burned `1,098 / 1,100` output tokens (`99.8%`) on hidden reasoning (`1,528 / 1,647` across the full turn, `finish_reason="length"`), while `starvation_detail: [Filtered]` at bottom shows Gotcha #4 in action — calling zero actuators and causing a `-42.9 MW` city blackout while returning `HTTP 200 OK`:
 
 ![v1.0.0 Reasoning Starvation Trace in Sentry](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_v1_starvation.png)
 
@@ -170,13 +170,15 @@ Notice the AI-generated title (*"Grid Incident Load Balancing Standing Orders"*)
 ### 7. Sentry Alert Rule (`GridGuard Agent & MCP Error Alert`)
 ![Sentry Alert Rule for GridGuard](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_alert_rule.png)
 
+*This issue alert guards unhandled MCP/provider exceptions (0 triggers during our clean `HTTP 200` runs); silent `HTTP 200` reasoning starvation is surfaced via `gen_ai.decide` + `eval.reasoning_starved` span attributes in Sentry Explore.*
+
 ---
 
 ## Bonus
 
 - **Conversations (`Explore → Agents → Conversations`):** Multi-turn OPSD scenarios (`MTM-02`, `conv_v2_mtm-02_054942`, spanning 3 separate traces `7ae1fc17`, `1d42339a`, `ca744bc9` under one `gen_ai.conversation.id`) replay chronologically with AI-generated titles, user attribution (`bench_v2_eval@gridguard.city`), collapsible reasoning blocks, and native **`gen_ai.decide`** verdict cards side-by-side.
 - **Broken / Silent Tool Calls (`mcp.server`):** `qwen/qwen3.8-27b` (`benchmark_results/official_qwen/20261223_154432_v1_core_groq.json`) had `0` reasoning starvations, hit **2 silent `status="ok"` SCADA ramp-rate clamps** (`ramp_rate_limit(max_delta=15.0MW/tick)`) across `RMP-01` and `MTM-01` Turn 1 (both passed) — exposed by `gridguard.tool.silent_clamped` attributes nested inside tool spans — and blacked out `MTM-01` Turn 2 (`-11.6 MW`) and Turn 3 (`-10.6 MW` + SoC `18.26% < 25%` floor breach) after emitting plain-text reasoning with `tool_calls=[]` (`finish_reason="length"`).
-- **Wasted Tokens:** Sentry's `gen_ai.usage.reasoning.output_tokens` revealed **92.0% hidden reasoning waste** in `v1.0.0`, while `AI Spans` exposed the **2.8× total tokens/turn jump** (`6,036 → 16,863` on the matched 4-turn smoke slice) from the sequential tool staircase in `v2.0.0-a` — fixed via composite MCP tools for a **74.6% token reduction** on `MTM-01`.
+- **Wasted Tokens:** Sentry's `gen_ai.usage.reasoning.output_tokens` revealed **92.0% hidden reasoning waste** in `v1.0.0`, while `AI Spans` exposed the **2.8× total tokens/turn jump** (`6,036 → 16,863` on the matched 4-turn smoke slice) from the sequential tool staircase in `v2.0.0-a` — fixed via composite MCP tools for a **74.9% token reduction** on `MTM-01`.
 
 ---
 
