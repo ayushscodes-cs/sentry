@@ -38,7 +38,7 @@ cover_image: https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/s
 
 ## Code
 
-{% embed https://github.com/ayushscodes-cs/sentry %}
+{% github ayushscodes-cs/sentry %}
 
 ---
 
@@ -102,12 +102,12 @@ gen_ai.invoke_agent  [GridGuard Orchestrator]  (eval.outcome, eval.claim_matches
 
 | Release | Model (Provider) | Turns | Pass Rate | Blackouts | Silent Contradictions | Avg Tokens/Turn | P50 Latency | Est. Cost/Turn |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| `gridguard@1.0.0` | `openai/gpt-oss-120b` (Groq) | 20 | **35.0%** (7/20) | 13 | 10 | 11,109 | 34.9s | $0.0028 |
-| `gridguard@1.0.0` | `qwen/qwen3.8-27b` (Groq) | 5 | **40.0%** (2/5) | 3 | 0 | 13,766 | 65.3s | $0.0036 |
-| `gridguard@2.0.0-a` *(regression)* | `openai/gpt-oss-120b` (Groq) | 4 | **75.0%** (3/4) | 0 | 1 | **16,863** (+2.8×) | 75.8s | $0.0034 |
+| `gridguard@1.0.0` | `openai/gpt-oss-120b` (Groq) | 20 | **35.0%** (7/20) | 13 | 10 | 11,109 | 34.9s | $0.0030 |
+| `gridguard@1.0.0` | `qwen/qwen3.8-27b` (Groq) | 5 | **40.0%** (2/5) | 3 | 0 | 13,766 | 65.3s | $0.0034 |
+| `gridguard@2.0.0-a` *(regression)* | `openai/gpt-oss-120b` (Groq) | 4 | **75.0%** (3/4) | 0 | 1 | **16,863** (+2.8×) | 75.8s | $0.0032 |
 | `gridguard@2.0.0-b` *(composite · eval)* | `openai/gpt-oss-120b` (Groq) | 13 | **100.0%** (13/13) | **0** | **0** | **9,644** | 37.0s *(4.0s min)* | $0.0020 |
 | `gridguard@2.0.0-b` *(2020 holdout)* | `openai/gpt-oss-120b` (Groq) | 4 | **100.0%** (4/4) | **0** | **0** | **12,194** | 17.4s *(3.5s min)* | $0.0026 |
-| `gridguard@2.0.0-b` *(2020 holdout)* | `qwen/qwen3.8-27b` (Groq) | 1 | **100.0%** (1/1) | **0** | **0** | **10,640** | 14.8s | $0.0030 |
+| `gridguard@2.0.0-b` *(2020 holdout)* | `qwen/qwen3.8-27b` (Groq) | 1 | **100.0%** (1/1) | **0** | **0** | **10,640** | 14.8s | $0.0029 |
 | `gridguard@2.0.0-b` *(live UI · eval)* | `gemini-3.5-flash` (Google) | 1 | **100.0%** (1/1) | **0** | **0** | **10,666** | 77.0s | $0.0029 |
 
 *Note: `gridguard@2.0.0-a` and `gridguard@2.0.0-b` denote pre-composite vs. composite-tool runs recorded under Sentry release `gridguard@2.0.0`. P50 Latency reports the standard interpolated median (`statistics.median`) across completed turns in each cohort (individual benchmark JSON `summary.p50_latency_ms` fields use upper-middle rank `sorted[n//2]`).*

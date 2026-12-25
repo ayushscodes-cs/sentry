@@ -16,3 +16,4 @@ dist/
 build/
 *.egg-info/
 .DS_Store
+/JUDGE_PLAYBOOK.md

@@ -15,7 +15,7 @@ All scenarios are grounded in real hourly grid recordings from **Open Power Syst
 | **`gridguard@1.0.0`** (Honest baseline) | `openai/gpt-oss-120b` (Groq) | 20 | **7 / 20 (35.0%)** | 13 | 10 | 15 | 1 | 11,109 | **76.3%** *(92.0% in 10-sc eval)* | 55,808 |
 | **`gridguard@1.0.0`** (Honest baseline) | `qwen/qwen3.8-27b` (Groq) | 5 | **2 / 5 (40.0%)** | 3 | 0 | 0 | 2 | 13,766 | 0.0% | 0 |
 | **`gridguard@2.0.0-a`** (Unbatched fix) | `openai/gpt-oss-120b` (Groq) | 4 | **3 / 4 (75.0%)** | 0 | 1 (`TRF-01`) | 0 | 0 | **16,863** *(+2.8× regression!)* | — | 7,680 |
-| **`gridguard@2.0.0-b`** (Composite MCP · `eval`) | `openai/gpt-oss-120b` (Groq) | 13 | **13 / 13 (100.0%)** | **0** | **0** | **0** | 1 | **9,644** | 48.2% | 24,576 |
+| **`gridguard@2.0.0-b`** (Composite MCP · `eval`) | `openai/gpt-oss-120b` (Groq) | 13 | **13 / 13 (100.0%)** | **0** | **0** | **0** | 1 | **9,644** | 48.4% | 24,576 |
 | **`gridguard@2.0.0-b`** (Composite MCP · 2020 `holdout`) | `openai/gpt-oss-120b` (Groq) | 4 | **4 / 4 (100.0%)** | **0** | **0** | **0** | **0** | **12,194** | 58.1% | 8,192 |
 | **`gridguard@2.0.0-b`** (2020 `holdout`) | `qwen/qwen3.8-27b` (Groq) | 1 | **1 / 1 (100.0%)** | **0** | **0** | **0** | **0** | **10,640** | 55.8% | 2,048 |
 | **`gridguard@2.0.0-b`** (Live Control Room `eval`) | `gemini-3.5-flash` (Google) | 1 | **1 / 1 (100.0%)** | **0** | **0** | **0** | **0** | **10,666** | — | — |

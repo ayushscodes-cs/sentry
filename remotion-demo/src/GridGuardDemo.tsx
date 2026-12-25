@@ -83,101 +83,101 @@ const EditorialWindow: React.FC<{
   darkChrome = false,
   children,
 }) => {
-  const barBg = darkChrome ? "#1C1B22" : "#FAF9F6";
-  const barBorder = darkChrome ? "#2E2C38" : C.border;
-  const pillBg = darkChrome ? "#262430" : C.surface;
-  const pillTxt = darkChrome ? "#D4D4D8" : C.muted;
+    const barBg = darkChrome ? "#1C1B22" : "#FAF9F6";
+    const barBorder = darkChrome ? "#2E2C38" : C.border;
+    const pillBg = darkChrome ? "#262430" : C.surface;
+    const pillTxt = darkChrome ? "#D4D4D8" : C.muted;
 
-  return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        width: "100%",
-        backgroundColor: darkChrome ? "#14131A" : C.surface,
-        border: `1px solid ${darkChrome ? "#2E2C38" : C.borderStrong}`,
-        borderRadius: 12,
-        overflow: "hidden",
-      }}
-    >
-      {/* Apple macOS-style minimal title bar */}
+    return (
       <div
         style={{
-          height: 36,
-          backgroundColor: barBg,
-          borderBottom: `1px solid ${barBorder}`,
-          padding: "0 14px",
           display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          flexShrink: 0,
-        }}
-      >
-        <div style={{ display: "flex", gap: 7, alignItems: "center" }}>
-          <div style={{ width: 10, height: 10, borderRadius: "50%", backgroundColor: "#FF5F56" }} />
-          <div style={{ width: 10, height: 10, borderRadius: "50%", backgroundColor: "#FFBD2E" }} />
-          <div style={{ width: 10, height: 10, borderRadius: "50%", backgroundColor: "#27C93F" }} />
-        </div>
-
-        <div
-          style={{
-            fontFamily: C.mono,
-            fontSize: 12,
-            color: pillTxt,
-            backgroundColor: pillBg,
-            border: `1px solid ${barBorder}`,
-            borderRadius: 6,
-            padding: "2px 14px",
-            maxWidth: "70%",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
-          }}
-        >
-          {url}
-        </div>
-
-        <div
-          style={{
-            fontFamily: C.mono,
-            fontSize: 11,
-            fontWeight: 700,
-            color: badge ? badgeColor : "transparent",
-            letterSpacing: "0.06em",
-            minWidth: 52,
-            textAlign: "right",
-          }}
-        >
-          {badge || "LIVE"}
-        </div>
-      </div>
-
-      {/* Exact 16:8.3 viewport cropping ONLY top Chrome tabs + bottom Windows taskbar, keeping 100% width unclipped */}
-      <div
-        style={{
-          position: "relative",
+          flexDirection: "column",
           width: "100%",
-          aspectRatio: maxHeight ? undefined : aspectRatio,
-          height: maxHeight,
+          backgroundColor: darkChrome ? "#14131A" : C.surface,
+          border: `1px solid ${darkChrome ? "#2E2C38" : C.borderStrong}`,
+          borderRadius: 12,
           overflow: "hidden",
-          backgroundColor: darkChrome ? "#1A1721" : C.canvas,
         }}
       >
+        {/* Apple macOS-style minimal title bar */}
         <div
           style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            top: `-${cropTopPct}%`,
-            bottom: `-${cropBottomPct}%`,
+            height: 36,
+            backgroundColor: barBg,
+            borderBottom: `1px solid ${barBorder}`,
+            padding: "0 14px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexShrink: 0,
           }}
         >
-          {children}
+          <div style={{ display: "flex", gap: 7, alignItems: "center" }}>
+            <div style={{ width: 10, height: 10, borderRadius: "50%", backgroundColor: "#FF5F56" }} />
+            <div style={{ width: 10, height: 10, borderRadius: "50%", backgroundColor: "#FFBD2E" }} />
+            <div style={{ width: 10, height: 10, borderRadius: "50%", backgroundColor: "#27C93F" }} />
+          </div>
+
+          <div
+            style={{
+              fontFamily: C.mono,
+              fontSize: 12,
+              color: pillTxt,
+              backgroundColor: pillBg,
+              border: `1px solid ${barBorder}`,
+              borderRadius: 6,
+              padding: "2px 14px",
+              maxWidth: "70%",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {url}
+          </div>
+
+          <div
+            style={{
+              fontFamily: C.mono,
+              fontSize: 11,
+              fontWeight: 700,
+              color: badge ? badgeColor : "transparent",
+              letterSpacing: "0.06em",
+              minWidth: 52,
+              textAlign: "right",
+            }}
+          >
+            {badge || "LIVE"}
+          </div>
+        </div>
+
+        {/* Exact 16:8.3 viewport cropping ONLY top Chrome tabs + bottom Windows taskbar, keeping 100% width unclipped */}
+        <div
+          style={{
+            position: "relative",
+            width: "100%",
+            aspectRatio: maxHeight ? undefined : aspectRatio,
+            height: maxHeight,
+            overflow: "hidden",
+            backgroundColor: darkChrome ? "#1A1721" : C.canvas,
+          }}
+        >
+          <div
+            style={{
+              position: "absolute",
+              left: 0,
+              right: 0,
+              top: `-${cropTopPct}%`,
+              bottom: `-${cropBottomPct}%`,
+            }}
+          >
+            {children}
+          </div>
         </div>
       </div>
-    </div>
-  );
-};
+    );
+  };
 
 const SyncedCaptionBar: React.FC<{ cues: CaptionCue[] }> = ({ cues }) => {
   const frame = useCurrentFrame();
@@ -313,7 +313,7 @@ const Scene1Hook: React.FC = () => {
             alignSelf: "flex-start",
           }}
         >
-          HTTP 200 OK · 58.93 HZ BLACKOUT
+          HTTP 200 OK · 58.76 HZ BLACKOUT
         </div>
         <h1 style={{ fontSize: 52, lineHeight: 1.08, fontWeight: 800, letterSpacing: "-0.03em", margin: 0 }}>
           When an AI Agent Lies With HTTP 200.
@@ -735,7 +735,7 @@ export const GridGuardCover: React.FC = () => {
             letterSpacing: "0.06em",
           }}
         >
-          HTTP 200 OK · 58.93 HZ BLACKOUT
+          HTTP 200 OK · 58.76 HZ BLACKOUT
         </div>
       </div>
 
