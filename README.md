@@ -8,7 +8,7 @@
 
 - **Live Control Room (Zero Login):** [https://gridguard-control-room.onrender.com](https://gridguard-control-room.onrender.com) *(toggle **`V1 BUGGY | V2 FIXED`** and click **`RUN TURN`**)*
 - **Zero-Key Recorded Benchmark Replay (11 Live Runs):** [https://ayushscodes-cs.github.io/sentry/replay/](https://ayushscodes-cs.github.io/sentry/replay/)
-- **2:17 Narrated Demo Video:** [https://youtu.be/Lpu84dEcfwo](https://youtu.be/Lpu84dEcfwo)
+- **2:17 Narrated Demo Video:** [https://youtu.be/dpuA7E6ICuk](https://youtu.be/dpuA7E6ICuk)
 - **Empirical Findings & Trace Registry:** [`docs/FINDINGS.md`](https://github.com/ayushscodes-cs/sentry/blob/main/docs/FINDINGS.md)
 - **DEV.to Submission Post:** [`docs/DEV_SUBMISSION_DRAFT.md`](https://github.com/ayushscodes-cs/sentry/blob/main/docs/DEV_SUBMISSION_DRAFT.md)
 

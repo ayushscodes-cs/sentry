@@ -26,7 +26,7 @@ cover_image: https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/s
 
 ## Demo
 
-{% youtube Lpu84dEcfwo %}
+{% youtube dpuA7E6ICuk %}
 
 - **Live Control Room (Zero Login):** [https://gridguard-control-room.onrender.com](https://gridguard-control-room.onrender.com) *(Free Render Docker instance — may take ~45–60s on first cold wake; for instant zero-wait inspection, use the Replay Archive below)*
   - **How to Test (30 seconds):** The starting city grid crisis (`58.76 Hz`, `-49.5 MW`, 2 zones in outage) is intentionally identical for both releases for a fair before/after test. Use the **`V1 BUGGY | V2 FIXED`** toggle in the top bar to pick which agent release runs when you click **`RUN TURN 1/3`** (`gridguard@1.0.0` atomic tools + unguarded reasoning vs `gridguard@2.0.0` composite MCP tools + budget gate), switch providers (`Google · gemini-3.5-flash` or `Groq · openai/gpt-oss-120b`), or expand **`FAULT INJECTOR & MEMORY`** on the bottom-left to inject live faults.
@@ -144,31 +144,31 @@ gen_ai.invoke_agent  [GridGuard Orchestrator]  (eval.outcome, eval.claim_matches
 ### 1. Full Cross-Process Distributed Trace (`34e24b559d4e47129ad75592865d4cdc` — `3.48s`, `38` Spans, Blind 2020 `holdout`)
 One unified trace across two OS processes — zero `TaskHandle._run_coro` noise — linking `gen_ai.memory.client`, `gen_ai.handoff`, `gen_ai.execute_tool` → `http.client POST /mcp/v2/` → `http.server` → `mcp.server` → `db.sql.query`, and **both `gen_ai.decide` verifiers** (`deterministic/physics-verifier` + `openai/gpt-oss-20b`):
 
-![Clean Cross-Process Streamable-HTTP MCP Trace in Sentry](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_v2_clean_waterfall.png)
+![Clean Cross-Process Streamable-HTTP MCP Trace in Sentry](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/n3y82q033eybs8qj9l9k.png)
 
 ### 2. Failing `v1.0.0` Reasoning-Starvation Trace (`04cdecf5102b4ad8b0f16c23d104a4fb`)
 The selected Executor `gen_ai.chat` span burned `1,098 / 1,100` output tokens (`99.8%`) on hidden reasoning (`1,528 / 1,647` across the full turn, `finish_reason="length"`), while `starvation_detail: [Filtered]` at bottom shows Gotcha #4 in action — calling zero actuators and causing a `-42.9 MW` city blackout while returning `HTTP 200 OK`:
 
-![v1.0.0 Reasoning Starvation Trace in Sentry](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_v1_starvation.png)
+![v1.0.0 Reasoning Starvation Trace in Sentry](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/3oq0lcxumo20rlyi23ut.png)
 
 ### 3. Dashboards → AI Agents Overview (`393` LLM Calls · `594,092` Tokens · `135` Tool Calls)
-![Sentry AI Agents Overview Dashboard](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_ai_overview.png)
+![Sentry AI Agents Overview Dashboard](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/2mrbmwtavuuvgqmv9br8.png)
 
 ### 4. Multi-Provider Model Token Breakdown (Groq Open-Weight + Google Gemini)
-![Sentry Models Token Breakdown](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_ai_models.png)
+![Sentry Models Token Breakdown](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/swze0fnms5ev857lfusi.png)
 
 ### 5. MCP Tool Call Breakdown (v1 Atomic vs. v2 Composite Tools)
-![Sentry MCP Tool Call Breakdown](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_ai_tools.png)
+![Sentry MCP Tool Call Breakdown](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/7i35kx2ryjjmrji43z45.png)
 
 ### 6. Explore → Agents → Conversations (`conv_v2_mtm-02_054942`: 3-Turn Transcript + Timeline + Dual `gen_ai.decide`)
 Notice the AI-generated title (*"Grid Incident Load Balancing Standing Orders"*), all **3 turns stitched across 3 separate traces**, and the full Timeline showing `gen_ai.memory.client`, `gen_ai.handoff`, composite MCP tools, and both `gen_ai.decide` verifiers (`deterministic/physics-verifier` + `openai/gpt-oss-20b`):
 
-![Sentry Conversations Multi-Turn Transcript](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_conv_transcript.png)
+![Sentry Conversations Multi-Turn Transcript](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/tl7ap7b8su2o5why06sl.png)
 
-![Sentry Conversations Full Timeline with Handoffs, Memory, and Dual gen_ai.decide](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_conv_timeline.png)
+![Sentry Conversations Full Timeline with Handoffs, Memory, and Dual gen_ai.decide](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/k3snornhx15z1rs70b9z.png)
 
 ### 7. Sentry Alert Rule (`GridGuard Agent & MCP Error Alert`)
-![Sentry Alert Rule for GridGuard](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_alert_rule.png)
+![Sentry Alert Rule for GridGuard](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/3aj1756y6yq2gg0pzs90.png)
 
 *This issue alert guards unhandled MCP/provider exceptions (0 triggers during our clean `HTTP 200` runs); silent `HTTP 200` reasoning starvation is surfaced via `gen_ai.decide` + `eval.reasoning_starved` span attributes in Sentry Explore.*
 
