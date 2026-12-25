@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GridGuard — Multi-Agent Microgrid Control Room</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2318181B'/><path d='M18 5L9 18h6l-1 9 9-13h-6l1-9z' fill='%23D95D39'/></svg>" />
-  <link rel="stylesheet" href="/static/styles.css?v=3" />
+  <link rel="stylesheet" href="/static/styles.css?v=4" />
 </head>
 <body>
   <header class="topbar">
@@ -170,16 +170,16 @@
       </div>
 
       <form class="chat-input-row" onsubmit="sendCustomMessage(event)">
-        <input id="chat-input" type="text" placeholder="Operator directive (e.g. Never shed Water Plant, SoC >= 25%)..." autocomplete="off" />
+        <input id="chat-input" type="text" placeholder="Directive (e.g. Protect Water Plant, SoC >= 25%)" autocomplete="off" />
         <button type="submit" class="btn-primary" id="btn-send">Send</button>
       </form>
 
       <div class="panel-header sub-header trace-header">
-        <div>
+        <div class="trace-header-top">
           <h2>Sentry Trace Waterfall</h2>
-          <span class="trace-ids" id="trace-ids">No trace captured yet</span>
+          <div class="trace-links" id="trace-links"></div>
         </div>
-        <div class="trace-links" id="trace-links"></div>
+        <span class="trace-ids" id="trace-ids">No trace captured yet</span>
       </div>
 
       <div class="trace-metrics" id="trace-metrics">
@@ -195,6 +195,6 @@
     </section>
   </main>
 
-  <script src="/static/app.js?v=4"></script>
+  <script src="/static/app.js?v=5"></script>
 </body>
 </html>

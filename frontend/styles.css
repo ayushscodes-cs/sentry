@@ -207,7 +207,7 @@ select:focus, input:focus {
 .workspace {
   flex: 1;
   display: grid;
-  grid-template-columns: 236px 1fr 356px;
+  grid-template-columns: 230px 1fr 372px;
   gap: 14px;
   padding: 12px 20px 14px;
   min-height: 0;
@@ -551,30 +551,45 @@ select:focus, input:focus {
 }
 .chat-input-row input {
   flex: 1;
+  min-width: 0;
   background: var(--canvas);
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 5px;
   padding: 7px 10px;
-  font-size: 12px;
+  font-size: 11.5px;
 }
 
+.trace-header {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+}
+.trace-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
 .trace-ids {
   display: block;
   font-size: 10px;
   font-family: var(--mono);
   color: var(--muted);
-  margin-top: 2px;
+  margin-top: 1px;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
 }
 .trace-links {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
 }
 .trace-links a {
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--accent);
