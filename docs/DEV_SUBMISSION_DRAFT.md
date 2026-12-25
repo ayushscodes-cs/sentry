@@ -32,8 +32,7 @@ tags: devchallenge, sentrychallenge, ai, observability
   - **How to Test (30 seconds):** The starting city grid crisis (`58.76 Hz`, `-49.5 MW`, 2 zones in outage) is intentionally identical for both releases for a fair before/after test. Use the **`V1 BUGGY | V2 FIXED`** toggle in the top bar to pick which agent release runs when you click **`RUN TURN 1/3`** (`gridguard@1.0.0` atomic tools + unguarded reasoning vs `gridguard@2.0.0` composite MCP tools + budget gate), switch providers (`Google · gemini-3.5-flash` or `Groq · openai/gpt-oss-120b`), or expand **`FAULT INJECTOR & MEMORY`** on the bottom-left to inject live faults.
 - **Zero-Key Recorded Benchmark Replay (Instant, No Cold Start):** [https://ayushscodes-cs.github.io/sentry/replay/](https://ayushscodes-cs.github.io/sentry/replay/) *(switch between all 11 recorded live runs in the top dropdown to compare `v1.0.0` FAIL traces against `v2.0.0` PASS traces with no API key)*
 
-<!-- TODO: REPLACE SCREENSHOT & UPDATE CAPTION TOTALS (recapture after running Turn 1 so it shows an active dispatch + live trace waterfall, not Turn 0 idle) -->
-![GridGuard Live Editorial Control Room](https://raw.githubusercontent.com/ayushscodes-cs/sentry/6947ef9/docs/screenshots/control_room_editorial.png)
+![GridGuard Live Editorial Control Room](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/control_room_editorial.png)
 
 ---
 
@@ -150,15 +149,12 @@ One unified trace across two OS processes — zero `TaskHandle._run_coro` noise 
 ### 2. Failing `v1.0.0` Reasoning-Starvation Trace (`04cdecf5102b4ad8b0f16c23d104a4fb`)
 `gen_ai.chat` burned `1,528 / 1,647` output tokens on hidden reasoning (`finish_reason="length"`), calling zero actuators and causing a `-42.9 MW` city blackout while returning `HTTP 200 OK`:
 
-<!-- TODO: REPLACE SCREENSHOT & UPDATE CAPTION TOTALS (recapture as sentry_v1_starvation.png with AI Spans toggled + Executor gen_ai.chat drawer open showing 1098/1100 reasoning tokens, finish_reasons=["length"], gridguard.reasoning_starvation=true; then switch URL to .png on main) -->
-![v1.0.0 Reasoning Starvation Trace in Sentry](https://raw.githubusercontent.com/ayushscodes-cs/sentry/6947ef9/docs/screenshots/sentry_v1_starvation.jpg)
+![v1.0.0 Reasoning Starvation Trace in Sentry](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_v1_starvation.png)
 
-### 3. Dashboards → AI Agents Overview (`627` LLM Calls · `866.8K` Tokens · `268` Tool Calls)
-<!-- TODO: REPLACE SCREENSHOT & UPDATE CAPTION TOTALS (filter to eval + holdout to exclude mock-gridguard-model, then update heading numbers) -->
+### 3. Dashboards → AI Agents Overview (`393` LLM Calls · `594,092` Tokens · `135` Tool Calls)
 ![Sentry AI Agents Overview Dashboard](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_ai_overview.png)
 
 ### 4. Multi-Provider Model Token Breakdown (Groq Open-Weight + Google Gemini)
-<!-- TODO: REPLACE SCREENSHOT & UPDATE CAPTION TOTALS (filter to eval + holdout and capture without any hover tooltip) -->
 ![Sentry Models Token Breakdown](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_ai_models.png)
 
 ### 5. MCP Tool Call Breakdown (v1 Atomic vs. v2 Composite Tools)
@@ -167,13 +163,11 @@ One unified trace across two OS processes — zero `TaskHandle._run_coro` noise 
 ### 6. Explore → Agents → Conversations (`conv_v2_mtm-02_054942`: 3-Turn Transcript + Timeline + Dual `gen_ai.decide`)
 Notice the AI-generated title (*"Grid Incident Load Balancing Standing Orders"*), all **3 turns stitched across 3 separate traces**, and the full Timeline showing `gen_ai.memory.client`, `gen_ai.handoff`, composite MCP tools, and both `gen_ai.decide` verifiers (`deterministic/physics-verifier` + `openai/gpt-oss-20b`):
 
-<!-- TODO: REPLACE SCREENSHOT & UPDATE CAPTION TOTALS (click Expand all before capturing so turn content & tool calls are visible) -->
 ![Sentry Conversations Multi-Turn Transcript](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_conv_transcript.png)
 
 ![Sentry Conversations Full Timeline with Handoffs, Memory, and Dual gen_ai.decide](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_conv_timeline.png)
 
 ### 7. Sentry Alert Rule (`GridGuard Agent & MCP Error Alert`)
-<!-- TODO: REPLACE SCREENSHOT & UPDATE CAPTION TOTALS (crop out personal email at bottom and confirm rule/monitor state) -->
 ![Sentry Alert Rule for GridGuard](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_alert_rule.png)
 
 ---

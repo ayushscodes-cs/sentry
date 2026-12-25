@@ -36,7 +36,7 @@
 |---|---|
 | ![Cross-Process Waterfall](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_v2_clean_waterfall.png) | ![Conversations Timeline](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_conv_timeline.png) |
 
-| Sentry AI Agents Overview (`627` LLM Calls · `866.8K` Tokens) | Live Editorial Control Room |
+| Sentry AI Agents Overview (`393` LLM Calls · `594,092` Tokens) | Live Editorial Control Room |
 |---|---|
 | ![AI Agents Overview](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/sentry_ai_overview.png) | ![Live Control Room](https://raw.githubusercontent.com/ayushscodes-cs/sentry/main/docs/screenshots/control_room_editorial.png) |
 
